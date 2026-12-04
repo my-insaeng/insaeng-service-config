@@ -1,0 +1,40 @@
+{
+  "name": "@insaeng/eslint-config",
+  "version": "0.0.0",
+  "description": "Strict, type-aware ESLint flat config for insaeng services",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "eslint-config-prettier": "10.1.9",
+    "typescript-eslint": "8.74.0"
+  },
+  "peerDependencies": {
+    "eslint": "^9.22.0 || ^10.0.0",
+    "typescript": ">=4.8.4 <6.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "eslint": "10.16.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

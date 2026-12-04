@@ -7,7 +7,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "lint": "prettier --check . && pnpm -r --if-present lint",
+    "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "vitest run --passWithNoTests",
@@ -15,9 +15,13 @@
   },
   "prettier": "@insaeng/prettier-config",
   "devDependencies": {
+    "@insaeng/eslint-config": "workspace:*",
     "@insaeng/prettier-config": "workspace:*",
+    "@types/node": "24.19.4",
+    "eslint": "10.16.0",
+    "jiti": "2.7.0",
     "prettier": "3.10.1",
-    "typescript": "7.0.2",
+    "typescript": "6.0.3",
     "vitest": "5.1.2"
   }
 }
