@@ -48,6 +48,7 @@ describe("boundaries/dependencies", () => {
     "src/data/routes.ts",
     "src/app/db.ts",
     "src/app/start.ts",
+    "src/app/user-lookup.ts",
     "src/data/wiring.ts",
   ])("rejects the import in %s", (file) => {
     expect(ruleIds(file)).toEqual(["boundaries/dependencies"]);
