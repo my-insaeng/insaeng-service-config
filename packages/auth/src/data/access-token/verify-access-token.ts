@@ -5,7 +5,9 @@ import {
   type JWTPayload,
   type JWTVerifyGetKey,
 } from "jose";
-import type { Principal } from "./domain.js";
+import type { Principal } from "../../domain/authorization/authorization-entity.js";
+
+export type { Principal };
 
 export interface AccessTokenClaims {
   sub: string;
@@ -54,7 +56,7 @@ function optionalString(
   return value;
 }
 
-function toClaims(payload: JWTPayload): AccessTokenClaims {
+function toPrincipal(payload: JWTPayload): Principal {
   const { sub, roles } = payload;
   if (typeof sub !== "string" || sub === "") {
     invalidClaim(payload, "sub", '"sub" claim must be a non-empty string');
@@ -65,20 +67,25 @@ function toClaims(payload: JWTPayload): AccessTokenClaims {
   ) {
     invalidClaim(payload, "roles", '"roles" claim must be an array of strings');
   }
-  const claims: AccessTokenClaims = { sub, roles };
-  for (const claim of ["client_id", "email", "name"] as const) {
+  const clientId = optionalString(payload, "client_id");
+  const principal: Principal = {
+    kind: clientId === sub ? "client" : "user",
+    id: sub,
+    roles,
+  };
+  for (const claim of ["email", "name"] as const) {
     const value = optionalString(payload, claim);
     if (value !== undefined) {
-      claims[claim] = value;
+      principal[claim] = value;
     }
   }
-  return claims;
+  return principal;
 }
 
 export async function verifyAccessToken(
   token: string,
   options: VerifyAccessTokenOptions,
-): Promise<AccessTokenClaims> {
+): Promise<Principal> {
   const keys = "keys" in options ? options.keys : remoteKeySet(options.jwksUrl);
   const { payload } = await jwtVerify(token, keys, {
     typ: "at+jwt",
@@ -87,20 +94,5 @@ export async function verifyAccessToken(
     algorithms: ["EdDSA"],
     requiredClaims: ["exp", "sub"],
   });
-  return toClaims(payload);
-}
-
-export function toPrincipal(claims: AccessTokenClaims): Principal {
-  const principal: Principal = {
-    kind: claims.client_id === claims.sub ? "client" : "user",
-    id: claims.sub,
-    roles: claims.roles,
-  };
-  if (claims.email !== undefined) {
-    principal.email = claims.email;
-  }
-  if (claims.name !== undefined) {
-    principal.name = claims.name;
-  }
-  return principal;
+  return toPrincipal(payload);
 }

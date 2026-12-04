@@ -2,8 +2,11 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { errors } from "jose";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createTestIssuer, type TestIssuer } from "../src/testing.js";
-import { verifyAccessToken } from "../src/verify.js";
+import {
+  createTestIssuer,
+  type TestIssuer,
+} from "../src/data/access-token/test-issuer.js";
+import { verifyAccessToken } from "../src/data/access-token/verify-access-token.js";
 
 let issuer: TestIssuer;
 
@@ -20,7 +23,7 @@ function verify(token: string) {
 }
 
 describe("verifyAccessToken", () => {
-  it("returns the claims of a valid token", async () => {
+  it("returns the user principal of a valid token", async () => {
     const token = await issuer.signAccessToken({
       sub: "user-1",
       roles: ["admin"],
@@ -30,18 +33,36 @@ describe("verifyAccessToken", () => {
     });
 
     await expect(verify(token)).resolves.toEqual({
-      sub: "user-1",
+      kind: "user",
+      id: "user-1",
       roles: ["admin"],
-      client_id: "web",
       email: "user@insaeng.test",
       name: "User One",
+    });
+  });
+
+  it("returns a client principal when the client is the subject", async () => {
+    const token = await issuer.signAccessToken({
+      sub: "billing",
+      roles: ["service"],
+      client_id: "billing",
+    });
+
+    await expect(verify(token)).resolves.toEqual({
+      kind: "client",
+      id: "billing",
+      roles: ["service"],
     });
   });
 
   it("leaves out optional claims the token does not carry", async () => {
     const token = await issuer.signAccessToken({ sub: "user-2", roles: [] });
 
-    await expect(verify(token)).resolves.toEqual({ sub: "user-2", roles: [] });
+    await expect(verify(token)).resolves.toEqual({
+      kind: "user",
+      id: "user-2",
+      roles: [],
+    });
   });
 
   it("rejects a token that is not an access token", async () => {
@@ -135,6 +156,6 @@ describe("verifyAccessToken with a JWKS URL", () => {
         issuer: issuer.issuer,
         audience: issuer.audience,
       }),
-    ).resolves.toEqual({ sub: "user-3", roles: ["member"] });
+    ).resolves.toEqual({ kind: "user", id: "user-3", roles: ["member"] });
   });
 });

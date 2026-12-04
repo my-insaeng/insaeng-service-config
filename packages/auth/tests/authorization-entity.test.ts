@@ -4,8 +4,7 @@ import {
   Forbidden,
   type Authorizer,
   type Principal,
-} from "../src/domain.js";
-import { toPrincipal } from "../src/verify.js";
+} from "../src/domain/authorization/authorization-entity.js";
 
 type Action = "notes:read" | "notes:write";
 interface Note {
@@ -49,31 +48,5 @@ describe("assertCan", () => {
       "notes:read",
       note,
     );
-  });
-});
-
-describe("toPrincipal", () => {
-  it("makes a user principal from user claims", () => {
-    expect(
-      toPrincipal({
-        sub: "user-1",
-        roles: ["admin"],
-        client_id: "web",
-        email: "user@insaeng.test",
-        name: "User One",
-      }),
-    ).toEqual({
-      kind: "user",
-      id: "user-1",
-      roles: ["admin"],
-      email: "user@insaeng.test",
-      name: "User One",
-    });
-  });
-
-  it("makes a client principal when the client is the subject", () => {
-    expect(
-      toPrincipal({ sub: "billing", roles: ["service"], client_id: "billing" }),
-    ).toEqual({ kind: "client", id: "billing", roles: ["service"] });
   });
 });

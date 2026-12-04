@@ -9,25 +9,25 @@
   },
   "type": "module",
   "exports": {
-    ".": "./src/verify.ts",
-    "./testing": "./src/testing.ts",
-    "./domain": "./src/domain.ts"
+    ".": "./src/data/access-token/verify-access-token.ts",
+    "./testing": "./src/data/access-token/test-issuer.ts",
+    "./domain": "./src/domain/authorization/authorization-entity.ts"
   },
   "publishConfig": {
     "access": "public",
     "provenance": true,
     "exports": {
       ".": {
-        "types": "./dist/verify.d.ts",
-        "default": "./dist/verify.js"
+        "types": "./dist/data/access-token/verify-access-token.d.ts",
+        "default": "./dist/data/access-token/verify-access-token.js"
       },
       "./testing": {
-        "types": "./dist/testing.d.ts",
-        "default": "./dist/testing.js"
+        "types": "./dist/data/access-token/test-issuer.d.ts",
+        "default": "./dist/data/access-token/test-issuer.js"
       },
       "./domain": {
-        "types": "./dist/domain.d.ts",
-        "default": "./dist/domain.js"
+        "types": "./dist/domain/authorization/authorization-entity.d.ts",
+        "default": "./dist/domain/authorization/authorization-entity.js"
       }
     }
   },

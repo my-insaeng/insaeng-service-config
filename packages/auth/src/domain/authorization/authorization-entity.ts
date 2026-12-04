@@ -1,17 +1,13 @@
+import type { Authorizer } from "./authorization-repo.js";
+
+export type { Authorizer };
+
 export interface Principal {
   kind: "user" | "client";
   id: string;
   roles: readonly string[];
   email?: string;
   name?: string;
-}
-
-export interface Authorizer<Action extends string, Resource> {
-  can(
-    principal: Principal,
-    action: Action,
-    resource: Resource,
-  ): Promise<boolean>;
 }
 
 export class Forbidden<Action extends string = string> extends Error {
