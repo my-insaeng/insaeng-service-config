@@ -37,6 +37,7 @@ describe("boundaries/dependencies", () => {
     "src/domain/billing/use-cases/charge-payer.ts",
     "src/data/pool.ts",
     "src/app/server.ts",
+    "src/dependencies.ts",
     "src/main.ts",
   ])("allows the imports in %s", (file) => {
     expect(ruleIds(file)).toEqual([]);
@@ -46,6 +47,8 @@ describe("boundaries/dependencies", () => {
     "src/domain/order/use-cases/place-order.ts",
     "src/data/routes.ts",
     "src/app/db.ts",
+    "src/app/start.ts",
+    "src/data/wiring.ts",
   ])("rejects the import in %s", (file) => {
     expect(ruleIds(file)).toEqual(["boundaries/dependencies"]);
   });
@@ -57,6 +60,7 @@ describe("boundaries/no-unknown-files", () => {
     "src/domain/user/user-repo.ts",
     "src/domain/user/use-cases/find-user.ts",
     "src/data/empty.ts",
+    "src/dependencies.ts",
     "src/main.ts",
   ])("accepts %s", (file) => {
     expect(ruleIds(file)).toEqual([]);

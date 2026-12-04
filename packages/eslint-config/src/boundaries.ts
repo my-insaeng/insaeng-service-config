@@ -72,6 +72,7 @@ export function boundaries(options: BoundariesOptions = {}) {
           { category: "data", pattern: "src/data/**" },
           { category: "app", pattern: "src/app/**" },
           { category: "main", pattern: "src/main.ts" },
+          { category: "main", pattern: "src/dependencies.ts" },
         ],
         ...(rootDir !== undefined && { "boundaries/root-path": rootDir }),
       },
@@ -97,7 +98,9 @@ export function boundaries(options: BoundariesOptions = {}) {
               {
                 from: { file: { categories: "main" } },
                 allow: {
-                  to: { file: { categories: ["domain", "data", "app"] } },
+                  to: {
+                    file: { categories: ["domain", "data", "app", "main"] },
+                  },
                 },
               },
             ],
