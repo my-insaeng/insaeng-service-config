@@ -9,25 +9,25 @@
   },
   "type": "module",
   "exports": {
-    ".": "./src/data/access-token/verify-access-token.ts",
-    "./testing": "./src/data/access-token/test-issuer.ts",
-    "./domain": "./src/domain/authorization/authorization-entity.ts"
+    ".": "./src/dependencies.ts",
+    "./testing": "./src/data/sources/jwks/test-issuer.ts",
+    "./domain": "./src/domain/auth/auth-entity.ts"
   },
   "publishConfig": {
     "access": "public",
     "provenance": true,
     "exports": {
       ".": {
-        "types": "./dist/data/access-token/verify-access-token.d.ts",
-        "default": "./dist/data/access-token/verify-access-token.js"
+        "types": "./dist/dependencies.d.ts",
+        "default": "./dist/dependencies.js"
       },
       "./testing": {
-        "types": "./dist/data/access-token/test-issuer.d.ts",
-        "default": "./dist/data/access-token/test-issuer.js"
+        "types": "./dist/data/sources/jwks/test-issuer.d.ts",
+        "default": "./dist/data/sources/jwks/test-issuer.js"
       },
       "./domain": {
-        "types": "./dist/domain/authorization/authorization-entity.d.ts",
-        "default": "./dist/domain/authorization/authorization-entity.js"
+        "types": "./dist/domain/auth/auth-entity.d.ts",
+        "default": "./dist/domain/auth/auth-entity.js"
       }
     }
   },
