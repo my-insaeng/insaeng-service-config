@@ -5,13 +5,6 @@ export default defineConfig(
   globalIgnores(["**/dist/"]),
   insaeng({
     tsconfigRootDir: import.meta.dirname,
-    allowDefaultProject: [
-      "*.js",
-      "*.mjs",
-      "*.cjs",
-      "packages/*/*.js",
-      "packages/*/*.mjs",
-      "packages/*/*.cjs",
-    ],
+    allowDefaultProject: ["*.js", "*.mjs", "*.cjs"],
   }),
 );
