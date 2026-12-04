@@ -1,0 +1,86 @@
+import { join } from "node:path";
+import { ESLint } from "eslint";
+import { beforeAll, describe, expect, it } from "vitest";
+import { insaeng } from "../src/index.js";
+
+const serviceDir = join(import.meta.dirname, "fixtures", "service");
+
+let results: Map<string, (string | null)[]>;
+
+beforeAll(async () => {
+  const eslint = new ESLint({
+    cwd: serviceDir,
+    overrideConfigFile: true,
+    overrideConfig: insaeng({ tsconfigRootDir: serviceDir }),
+  });
+  const lintResults = await eslint.lintFiles(["src"]);
+  results = new Map(
+    lintResults.map((result) => [
+      result.filePath.slice(serviceDir.length + 1),
+      result.messages.map((message) => message.ruleId),
+    ]),
+  );
+}, 60_000);
+
+function ruleIds(file: string) {
+  const ids = results.get(file);
+  if (ids === undefined) {
+    throw new Error(`${file} was not linted`);
+  }
+  return ids;
+}
+
+describe("boundaries/dependencies", () => {
+  it.each([
+    "src/domain/user/repo.ts",
+    "src/domain/user/use-case.ts",
+    "src/domain/billing/use-case.ts",
+    "src/data/pool.ts",
+    "src/app/server.ts",
+    "src/main.ts",
+  ])("allows the imports in %s", (file) => {
+    expect(ruleIds(file)).toEqual([]);
+  });
+
+  it.each([
+    "src/domain/order/use-case.ts",
+    "src/data/routes.ts",
+    "src/app/db.ts",
+  ])("rejects the import in %s", (file) => {
+    expect(ruleIds(file)).toEqual(["boundaries/dependencies"]);
+  });
+});
+
+describe("boundaries/no-unknown-files", () => {
+  it.each(["src/domain/user/entity.ts", "src/data/empty.ts", "src/main.ts"])(
+    "accepts %s",
+    (file) => {
+      expect(ruleIds(file)).toEqual([]);
+    },
+  );
+
+  it.each(["src/stray.ts", "src/domain/user/helper.ts"])(
+    "rejects %s",
+    (file) => {
+      expect(ruleIds(file)).toEqual(["boundaries/no-unknown-files"]);
+    },
+  );
+});
+
+describe("no-restricted-imports in the domain", () => {
+  it("allows zod", () => {
+    expect(ruleIds("src/domain/user/entity.ts")).toEqual([]);
+  });
+
+  it("rejects framework and I/O libraries", () => {
+    expect(ruleIds("src/domain/order/entity.ts")).toEqual(
+      Array.from({ length: 5 }, () => "no-restricted-imports"),
+    );
+  });
+
+  it("rejects node I/O modules", () => {
+    expect(ruleIds("src/domain/order/repo.ts")).toEqual(
+      Array.from({ length: 3 }, () => "no-restricted-imports"),
+    );
+  });
+});
