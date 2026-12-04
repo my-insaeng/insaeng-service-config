@@ -35,7 +35,8 @@ describe("library preset", () => {
       join(fixtures, "ok"),
     );
     expect(status).toBe(0);
-    expect(JSON.parse(output).compilerOptions).toMatchObject({
+    const config = JSON.parse(output) as { compilerOptions: unknown };
+    expect(config.compilerOptions).toMatchObject({
       outDir: "./dist",
       declaration: true,
       declarationMap: true,
@@ -50,13 +51,13 @@ describe("library preset", () => {
 
   it("rejects unchecked index access", () => {
     const { status, output } = compile("unchecked-index");
-    expect(status).toBe(1);
+    expect(status).toBe(2);
     expect(errorCodes(output)).toEqual(["TS18048"]);
   });
 
   it("rejects undefined for an optional property", () => {
     const { status, output } = compile("optional-undefined");
-    expect(status).toBe(1);
+    expect(status).toBe(2);
     expect(errorCodes(output)).toEqual(["TS2375"]);
   });
 });
