@@ -16,7 +16,6 @@
     "prettier": "3.10.1"
   },
   "devDependencies": {
-    "@insaeng/tsconfig": "workspace:*",
-    "prettier": "3.10.1"
+    "@insaeng/tsconfig": "workspace:*"
   }
 }
