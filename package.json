@@ -11,10 +11,13 @@
     "format": "prettier --write .",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "vitest run --passWithNoTests",
-    "build": "pnpm -r --if-present build"
+    "build": "pnpm -r --if-present build",
+    "changeset": "changeset",
+    "release": "pnpm build && changeset publish"
   },
   "prettier": "@insaeng/prettier-config",
   "devDependencies": {
+    "@changesets/cli": "3.1.0",
     "@insaeng/eslint-config": "workspace:*",
     "@insaeng/prettier-config": "workspace:*",
     "@insaeng/tsconfig": "workspace:*",

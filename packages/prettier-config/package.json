@@ -9,6 +9,10 @@
   },
   "type": "module",
   "exports": "./index.js",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "files": [
     "index.js"
   ],

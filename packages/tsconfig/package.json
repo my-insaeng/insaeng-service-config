@@ -2,11 +2,20 @@
   "name": "@insaeng/tsconfig",
   "version": "0.0.0",
   "description": "Strict TypeScript presets for insaeng services and libraries",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/my-insaeng/insaeng-service-config.git",
+    "directory": "packages/tsconfig"
+  },
   "type": "module",
   "exports": {
     "./base.json": "./base.json",
     "./node-service.json": "./node-service.json",
     "./library.json": "./library.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "files": [
     "base.json",
