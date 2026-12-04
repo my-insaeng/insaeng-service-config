@@ -13,7 +13,7 @@
     "index.js"
   ],
   "peerDependencies": {
-    "prettier": "3.10.1"
+    "prettier": "^3.0.0"
   },
   "devDependencies": {
     "@insaeng/tsconfig": "workspace:*"
