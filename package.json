@@ -17,6 +17,7 @@
   "devDependencies": {
     "@insaeng/eslint-config": "workspace:*",
     "@insaeng/prettier-config": "workspace:*",
+    "@insaeng/tsconfig": "workspace:*",
     "@types/node": "24.19.4",
     "eslint": "10.16.0",
     "jiti": "2.7.0",
