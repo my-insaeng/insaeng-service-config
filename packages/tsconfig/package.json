@@ -1,0 +1,16 @@
+{
+  "name": "@insaeng/tsconfig",
+  "version": "0.0.0",
+  "description": "Strict TypeScript presets for insaeng services and libraries",
+  "type": "module",
+  "exports": {
+    "./base.json": "./base.json",
+    "./node-service.json": "./node-service.json",
+    "./library.json": "./library.json"
+  },
+  "files": [
+    "base.json",
+    "node-service.json",
+    "library.json"
+  ]
+}
