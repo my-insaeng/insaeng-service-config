@@ -66,10 +66,9 @@ export function boundaries(options: BoundariesOptions = {}) {
       files: ["src/**"],
       settings: {
         "boundaries/files": [
-          {
-            category: "domain",
-            pattern: "src/domain/*/{entity,repo,use-case}.ts",
-          },
+          { category: "domain", pattern: "src/domain/*/*-entity.ts" },
+          { category: "domain", pattern: "src/domain/*/*-repo.ts" },
+          { category: "domain", pattern: "src/domain/*/use-cases/*.ts" },
           { category: "data", pattern: "src/data/**" },
           { category: "app", pattern: "src/app/**" },
           { category: "main", pattern: "src/main.ts" },

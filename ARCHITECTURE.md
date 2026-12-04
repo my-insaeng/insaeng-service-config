@@ -7,7 +7,7 @@ flowchart LR
   main["main.ts<br/>composition root"]
   app["app/<br/>config, HTTP server, routes"]
   data["data/<br/>data sources, repo adapters"]
-  domain["domain/&lt;feature&gt;/<br/>entity, repo port, use case"]
+  domain["domain/&lt;feature&gt;/<br/>entity, repo port, use cases"]
   main --> app
   main --> data
   main --> domain
@@ -24,11 +24,13 @@ Each arrow is an allowed import direction. Everything points towards the domain,
 
 ### Domain: `src/domain/<feature>/`
 
-The domain holds what the service does, one folder per feature, in three files:
+The domain holds what the service does, one folder per feature. Files carry the feature's name, as in `domain/notes/note-entity.ts` and `domain/notes/notes-repo.ts`:
 
-- **`entity.ts`**: the feature's types and the rules that apply to them.
-- **`repo.ts`**: the port, an interface describing the data the feature needs, in domain terms, wherever it comes from.
-- **`use-case.ts`**: the operations the service offers. Each use case orchestrates entities over the port.
+- **`<feature>-entity.ts`**: the feature's types and the rules that apply to them.
+- **`<feature>-repo.ts`**: the port, an interface describing the data the feature needs, in domain terms, wherever it comes from.
+- **`use-cases/<use-case>.ts`**: the operations the service offers, one use case per file, such as `use-cases/create-note.ts`. Each use case orchestrates entities over the port.
+
+Any other file in the domain is rejected by the lint rules, including files nested deeper inside `use-cases/`.
 
 The domain imports no framework, database or I/O code and makes no network calls, so it runs the same in a test as in production. It may import other features' domain code. It knows nothing about the layers around it.
 
@@ -63,7 +65,7 @@ Wiring is plain function injection. Each use case is a factory that takes a type
 ## A request
 
 1. A route in `app/http/<feature>/routes.ts` calls a use case.
-2. The use case in `domain/<feature>/use-case.ts` applies the entity rules and calls the repo port.
+2. The use case in `domain/<feature>/use-cases/<use-case>.ts` applies the entity rules and calls the repo port.
 3. The port is backed by the adapter in `data/<feature>/repo.ts`, which `main.ts` injected.
 4. The adapter calls its data sources, such as hand-written SQL through `data/sources/db/client.ts`, and maps the results to entities.
 5. The data source talks to Postgres or the other service and parses the response with zod.

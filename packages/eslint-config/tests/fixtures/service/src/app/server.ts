@@ -1,3 +1,3 @@
-import { findUser } from "../domain/user/use-case.js";
+import { findUser } from "../domain/user/use-cases/find-user.js";
 
 export const app = { findUser };
