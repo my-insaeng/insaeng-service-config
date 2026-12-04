@@ -5,6 +5,7 @@ import {
   type JWTPayload,
   type JWTVerifyGetKey,
 } from "jose";
+import type { Principal } from "./domain.js";
 
 export interface AccessTokenClaims {
   sub: string;
@@ -87,4 +88,19 @@ export async function verifyAccessToken(
     requiredClaims: ["exp", "sub"],
   });
   return toClaims(payload);
+}
+
+export function toPrincipal(claims: AccessTokenClaims): Principal {
+  const principal: Principal = {
+    kind: claims.client_id === claims.sub ? "client" : "user",
+    id: claims.sub,
+    roles: claims.roles,
+  };
+  if (claims.email !== undefined) {
+    principal.email = claims.email;
+  }
+  if (claims.name !== undefined) {
+    principal.name = claims.name;
+  }
+  return principal;
 }

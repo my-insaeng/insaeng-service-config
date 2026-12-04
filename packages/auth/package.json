@@ -10,7 +10,8 @@
   "type": "module",
   "exports": {
     ".": "./src/verify.ts",
-    "./testing": "./src/testing.ts"
+    "./testing": "./src/testing.ts",
+    "./domain": "./src/domain.ts"
   },
   "publishConfig": {
     "access": "public",
@@ -23,6 +24,10 @@
       "./testing": {
         "types": "./dist/testing.d.ts",
         "default": "./dist/testing.js"
+      },
+      "./domain": {
+        "types": "./dist/domain.d.ts",
+        "default": "./dist/domain.js"
       }
     }
   },
