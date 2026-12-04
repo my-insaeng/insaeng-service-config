@@ -185,6 +185,9 @@ importers:
 
   .:
     devDependencies:
+      '@insaeng/prettier-config':
+        specifier: workspace:*
+        version: link:packages/prettier-config
       prettier:
         specifier: 3.10.1
         version: 3.10.1
@@ -194,6 +197,12 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@24.19.4)(vite@8.4.1(@types/node@24.19.4))
+
+  packages/prettier-config:
+    devDependencies:
+      prettier:
+        specifier: 3.10.1
+        version: 3.10.1
 
   packages/tsconfig: {}
 
