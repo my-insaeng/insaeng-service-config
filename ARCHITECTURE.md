@@ -6,7 +6,7 @@ An insaeng service is a TypeScript Node service with a hexagonal layout. Busines
 flowchart LR
   main["main.ts<br/>composition root"]
   app["app/<br/>config, HTTP server, routes"]
-  data["data/<br/>db client, migrations, repo adapters"]
+  data["data/<br/>data sources, repo adapters"]
   domain["domain/&lt;feature&gt;/<br/>entity, repo port, use case"]
   main --> app
   main --> data
@@ -27,18 +27,20 @@ Each arrow is an allowed import direction. Everything points towards the domain,
 The domain holds what the service does, one folder per feature, in three files:
 
 - **`entity.ts`**: the feature's types and the rules that apply to them.
-- **`repo.ts`**: the port, an interface describing the storage the feature needs, in domain terms.
+- **`repo.ts`**: the port, an interface describing the data the feature needs, in domain terms, wherever it comes from.
 - **`use-case.ts`**: the operations the service offers. Each use case orchestrates entities over the port.
 
-The domain imports no framework, database or I/O code, so it runs the same in a test as in production. It may import other features' domain code. It knows nothing about the layers around it.
+The domain imports no framework, database or I/O code and makes no network calls, so it runs the same in a test as in production. It may import other features' domain code. It knows nothing about the layers around it.
 
 ### Data: `src/data/`
 
-The data layer holds the adapters that make the domain's ports real against Postgres:
+The data layer makes the domain's ports real. It has two kinds of pieces:
 
-- **`db/client.ts`**: a `pg` Pool, with every row parsed by a zod schema.
-- **`db/migrate.ts`**: applies the SQL migrations.
-- **`<feature>/repo.ts`**: implements that feature's port with hand-written SQL through the client.
+- **Data sources** in `sources/<system>/`, one per external system. A data source owns the connection and the raw calls, parses what comes back with zod, and returns rows or response shapes rather than domain types.
+  - `sources/db/client.ts`: a `pg` Pool, with every row parsed by a zod schema.
+  - `sources/db/migrate.ts`: applies the SQL migrations.
+  - Another service, such as a third-party API, gets its own `sources/<service>/client.ts`.
+- **Repo adapters** in `<feature>/repo.ts`, one per feature. Each implements that feature's port. It decides which data sources to use and maps between their shapes and the domain's entities, so the domain sees one port however many systems sit behind it.
 
 It depends on the domain for the ports and types it implements, and never on `app/`.
 
@@ -54,7 +56,7 @@ It depends on the domain for use cases and types, and never on `data/`. Routes r
 
 ### Composition root: `src/main.ts`
 
-`main.ts` is the only place that knows every layer. It loads config, creates the Postgres pool, runs the migrations, builds the repo adapters, passes them into the use cases, passes the use cases into the app, and starts the server.
+`main.ts` is the only place that knows every layer. It loads config, builds the data sources, runs the migrations, passes the sources into the repo adapters, passes the adapters into the use cases, passes the use cases into the app, and starts the server.
 
 Wiring is plain function injection. Each use case is a factory that takes a typed `deps` object, such as its repo port, and returns the use case. There is no DI container, so the whole object graph is visible in one file.
 
@@ -63,8 +65,9 @@ Wiring is plain function injection. Each use case is a factory that takes a type
 1. A route in `app/http/<feature>/routes.ts` calls a use case.
 2. The use case in `domain/<feature>/use-case.ts` applies the entity rules and calls the repo port.
 3. The port is backed by the adapter in `data/<feature>/repo.ts`, which `main.ts` injected.
-4. The adapter runs SQL against Postgres through `db/client.ts` and parses the rows with zod.
-5. The result returns through the use case to the route, which writes the response.
+4. The adapter calls its data sources, such as hand-written SQL through `data/sources/db/client.ts`, and maps the results to entities.
+5. The data source talks to Postgres or the other service and parses the response with zod.
+6. The result returns through the use case to the route, which writes the response.
 
 ## Database
 
