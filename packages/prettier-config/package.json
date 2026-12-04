@@ -1,0 +1,21 @@
+{
+  "name": "@insaeng/prettier-config",
+  "version": "0.0.0",
+  "description": "Shared Prettier config for insaeng services",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/my-insaeng/insaeng-service-config.git",
+    "directory": "packages/prettier-config"
+  },
+  "type": "module",
+  "exports": "./index.js",
+  "files": [
+    "index.js"
+  ],
+  "peerDependencies": {
+    "prettier": "^3.0.0"
+  },
+  "devDependencies": {
+    "@insaeng/tsconfig": "workspace:*"
+  }
+}

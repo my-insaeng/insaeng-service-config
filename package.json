@@ -13,7 +13,9 @@
     "test": "vitest run --passWithNoTests",
     "build": "pnpm -r --if-present build"
   },
+  "prettier": "@insaeng/prettier-config",
   "devDependencies": {
+    "@insaeng/prettier-config": "workspace:*",
     "prettier": "3.10.1",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
