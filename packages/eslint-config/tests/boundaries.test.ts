@@ -84,3 +84,19 @@ describe("no-restricted-imports in the domain", () => {
     );
   });
 });
+
+describe("network globals in the domain", () => {
+  it("allows injected fetch and its type", () => {
+    expect(ruleIds("src/domain/sync/repo.ts")).toEqual([]);
+  });
+
+  it("rejects fetch, WebSocket and EventSource, including through globalThis and global", () => {
+    expect(ruleIds("src/domain/sync/use-case.ts")).toEqual([
+      "no-restricted-globals",
+      "no-restricted-properties",
+      "no-restricted-properties",
+      "no-restricted-globals",
+      "no-restricted-globals",
+    ]);
+  });
+});
