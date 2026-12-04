@@ -43,6 +43,8 @@ const bannedDomainNodeModules = [
   "zlib",
 ];
 
+const bannedDomainGlobals = ["fetch", "WebSocket", "EventSource"];
+
 export function boundaries(options: BoundariesOptions = {}) {
   const { rootDir } = options;
 
@@ -124,6 +126,23 @@ export function boundaries(options: BoundariesOptions = {}) {
               },
             ],
           },
+        ],
+        "no-restricted-globals": [
+          "error",
+          ...bannedDomainGlobals.map((name) => ({
+            name,
+            message: "The domain layer must not do I/O.",
+          })),
+        ],
+        "no-restricted-properties": [
+          "error",
+          ...["globalThis", "global"].flatMap((object) =>
+            bannedDomainGlobals.map((property) => ({
+              object,
+              property,
+              message: "The domain layer must not do I/O.",
+            })),
+          ),
         ],
       },
     },
