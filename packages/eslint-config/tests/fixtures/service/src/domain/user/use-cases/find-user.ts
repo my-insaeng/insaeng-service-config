@@ -1,5 +1,5 @@
-import type { UserRepo } from "./repo.js";
-import type { User } from "./entity.js";
+import type { UserRepo } from "../user-repo.js";
+import type { User } from "../user-entity.js";
 
 export async function findUser(
   repo: UserRepo,

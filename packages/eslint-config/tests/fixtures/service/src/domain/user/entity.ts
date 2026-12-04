@@ -1,5 +1,1 @@
-export type { ZodType } from "zod";
-
-export interface User {
-  id: string;
-}
+export const legacy = 1;
