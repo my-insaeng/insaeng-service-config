@@ -1,6 +1,6 @@
 {
   "name": "@insaeng/eslint-config",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Strict, type-aware ESLint flat config for insaeng services",
   "repository": {
     "type": "git",
