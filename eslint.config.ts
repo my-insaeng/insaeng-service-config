@@ -2,7 +2,7 @@ import { insaeng } from "@insaeng/eslint-config";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig(
-  globalIgnores(["**/dist/", "packages/*/tests/fixtures/"]),
+  globalIgnores(["**/dist/"]),
   insaeng({
     tsconfigRootDir: import.meta.dirname,
     allowDefaultProject: [
