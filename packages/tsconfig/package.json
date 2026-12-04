@@ -1,6 +1,6 @@
 {
   "name": "@insaeng/tsconfig",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Strict TypeScript presets for insaeng services and libraries",
   "repository": {
     "type": "git",
