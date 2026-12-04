@@ -1,5 +1,11 @@
 # @insaeng/eslint-config
 
+## 0.4.0
+
+### Minor Changes
+
+- 6cf66e8: Give `src/domain/*/*-repo.ts` its own `port` boundary category so code under `src/app/` can no longer import repo ports. Use cases, data adapters and the composition root still can.
+
 ## 0.3.0
 
 ### Minor Changes
