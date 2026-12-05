@@ -10,6 +10,7 @@
   "type": "module",
   "exports": {
     ".": "./src/dependencies.ts",
+    "./client": "./src/data/sources/oauth/oauth-source.ts",
     "./testing": "./src/data/sources/jwks/test-issuer-source.ts",
     "./domain": "./src/domain/auth/auth-entity.ts"
   },
@@ -20,6 +21,10 @@
       ".": {
         "types": "./dist/dependencies.d.ts",
         "default": "./dist/dependencies.js"
+      },
+      "./client": {
+        "types": "./dist/data/sources/oauth/oauth-source.d.ts",
+        "default": "./dist/data/sources/oauth/oauth-source.js"
       },
       "./testing": {
         "types": "./dist/data/sources/jwks/test-issuer-source.d.ts",
