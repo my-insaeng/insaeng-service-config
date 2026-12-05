@@ -1,25 +1,28 @@
-import { createAuthRepo } from "./data/auth/repo.js";
+import { createAuthRepo } from "./data/auth/auth-repo.js";
 import {
-  createJwksClient,
-  type JwksClientOptions,
-} from "./data/sources/jwks/client.js";
+  createJwksSource,
+  type JwksSourceOptions,
+} from "./data/sources/jwks/jwks-source.js";
 import type { AuthRepo } from "./domain/auth/auth-repo.js";
 import {
-  verifyAccessToken,
+  verifyAccessTokenUseCase,
   type VerifyAccessToken,
-} from "./domain/auth/use-cases/verify-access-token.js";
+} from "./domain/auth/use-cases/verify-access-token-use-case.js";
 
-export type { JwksClientOptions };
-export { assertCan } from "./domain/auth/use-cases/assert-can.js";
-export { verifyAccessToken };
+export type { JwksSourceOptions };
+export { assertCanUseCase } from "./domain/auth/use-cases/assert-can-use-case.js";
+export { verifyAccessTokenUseCase };
 
 export interface Auth {
   authRepo: Pick<AuthRepo, "findPrincipal">;
   verifyAccessToken: VerifyAccessToken;
 }
 
-export function createAuth(options: JwksClientOptions): Auth {
-  const jwks = createJwksClient(options);
+export function createAuth(options: JwksSourceOptions): Auth {
+  const jwks = createJwksSource(options);
   const authRepo = createAuthRepo({ jwks });
-  return { authRepo, verifyAccessToken: verifyAccessToken({ authRepo }) };
+  return {
+    authRepo,
+    verifyAccessToken: verifyAccessTokenUseCase({ authRepo }),
+  };
 }

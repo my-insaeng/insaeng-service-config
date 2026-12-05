@@ -7,7 +7,7 @@ import {
   type JSONWebKeySet,
   type JWTVerifyGetKey,
 } from "jose";
-import type { AccessTokenClaims } from "./client.js";
+import type { AccessTokenClaims } from "./jwks-source.js";
 
 export interface TestIssuerOptions {
   issuer?: string;
@@ -32,7 +32,7 @@ export interface TestIssuer {
   ): Promise<string>;
 }
 
-export async function createTestIssuer({
+export async function createTestIssuerSource({
   issuer = "https://auth.insaeng.test",
   audience = "insaeng-test-service",
 }: TestIssuerOptions = {}): Promise<TestIssuer> {

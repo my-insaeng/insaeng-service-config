@@ -10,7 +10,7 @@
   "type": "module",
   "exports": {
     ".": "./src/dependencies.ts",
-    "./testing": "./src/data/sources/jwks/test-issuer.ts",
+    "./testing": "./src/data/sources/jwks/test-issuer-source.ts",
     "./domain": "./src/domain/auth/auth-entity.ts"
   },
   "publishConfig": {
@@ -22,8 +22,8 @@
         "default": "./dist/dependencies.js"
       },
       "./testing": {
-        "types": "./dist/data/sources/jwks/test-issuer.d.ts",
-        "default": "./dist/data/sources/jwks/test-issuer.js"
+        "types": "./dist/data/sources/jwks/test-issuer-source.d.ts",
+        "default": "./dist/data/sources/jwks/test-issuer-source.js"
       },
       "./domain": {
         "types": "./dist/domain/auth/auth-entity.d.ts",

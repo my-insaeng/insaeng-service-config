@@ -2,27 +2,27 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { errors } from "jose";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createJwksClient } from "../../../../src/data/sources/jwks/client.js";
+import { createJwksSource } from "../../../../src/data/sources/jwks/jwks-source.js";
 import {
-  createTestIssuer,
+  createTestIssuerSource,
   type TestIssuer,
-} from "../../../../src/data/sources/jwks/test-issuer.js";
+} from "../../../../src/data/sources/jwks/test-issuer-source.js";
 
 let issuer: TestIssuer;
 
 beforeAll(async () => {
-  issuer = await createTestIssuer();
+  issuer = await createTestIssuerSource();
 });
 
 function verify(token: string) {
-  return createJwksClient({
+  return createJwksSource({
     keys: issuer.keys,
     issuer: issuer.issuer,
     audience: issuer.audience,
   }).verify(token);
 }
 
-describe("JwksClient.verify", () => {
+describe("JwksSource.verify", () => {
   it("returns the claims of a valid token", async () => {
     const token = await issuer.signAccessToken({
       sub: "user-1",
@@ -87,7 +87,7 @@ describe("JwksClient.verify", () => {
   });
 
   it("rejects a token signed with an unknown key", async () => {
-    const stranger = await createTestIssuer();
+    const stranger = await createTestIssuerSource();
     const token = await stranger.signAccessToken({});
 
     await expect(verify(token)).rejects.toBeInstanceOf(
@@ -106,7 +106,7 @@ describe("JwksClient.verify", () => {
   });
 });
 
-describe("JwksClient with a JWKS URL", () => {
+describe("JwksSource with a JWKS URL", () => {
   let server: Server;
   let jwksUrl: string;
 
@@ -133,7 +133,7 @@ describe("JwksClient with a JWKS URL", () => {
     });
 
     await expect(
-      createJwksClient({
+      createJwksSource({
         jwksUrl,
         issuer: issuer.issuer,
         audience: issuer.audience,
