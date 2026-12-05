@@ -33,9 +33,9 @@ function ruleIds(file: string) {
 describe("boundaries/dependencies", () => {
   it.each([
     "src/domain/user/user-repo.ts",
-    "src/domain/user/use-cases/find-user.ts",
-    "src/domain/billing/use-cases/charge-payer.ts",
-    "src/data/pool.ts",
+    "src/domain/user/use-cases/find-user-use-case.ts",
+    "src/domain/billing/use-cases/charge-payer-use-case.ts",
+    "src/data/user/user-repo.ts",
     "src/app/server.ts",
     "src/dependencies.ts",
     "src/main.ts",
@@ -44,12 +44,12 @@ describe("boundaries/dependencies", () => {
   });
 
   it.each([
-    "src/domain/order/use-cases/place-order.ts",
-    "src/data/routes.ts",
+    "src/domain/order/use-cases/place-order-use-case.ts",
+    "src/data/server/server-repo.ts",
     "src/app/db.ts",
     "src/app/start.ts",
     "src/app/user-lookup.ts",
-    "src/data/wiring.ts",
+    "src/data/wiring/wiring-repo.ts",
   ])("rejects the import in %s", (file) => {
     expect(ruleIds(file)).toEqual(["boundaries/dependencies"]);
   });
@@ -59,8 +59,10 @@ describe("boundaries/no-unknown-files", () => {
   it.each([
     "src/domain/user/user-entity.ts",
     "src/domain/user/user-repo.ts",
-    "src/domain/user/use-cases/find-user.ts",
-    "src/data/empty.ts",
+    "src/domain/user/use-cases/find-user-use-case.ts",
+    "src/data/sources/memory/memory-source.ts",
+    "src/data/sources/db/db-source.ts",
+    "src/data/user/user-repo.ts",
     "src/dependencies.ts",
     "src/main.ts",
   ])("accepts %s", (file) => {
@@ -72,6 +74,9 @@ describe("boundaries/no-unknown-files", () => {
     "src/domain/user/helper.ts",
     "src/domain/user/entity.ts",
     "src/domain/user/use-cases/deep/x.ts",
+    "src/domain/user/use-cases/remove-user.ts",
+    "src/data/pool.ts",
+    "src/data/sources/db/client.ts",
   ])("rejects %s", (file) => {
     expect(ruleIds(file)).toEqual(["boundaries/no-unknown-files"]);
   });
@@ -112,12 +117,36 @@ describe("network globals in the domain", () => {
   });
 
   it("rejects fetch, WebSocket and EventSource, including through globalThis and global", () => {
-    expect(ruleIds("src/domain/sync/use-cases/pull-updates.ts")).toEqual([
+    expect(
+      ruleIds("src/domain/sync/use-cases/pull-updates-use-case.ts"),
+    ).toEqual([
       "no-restricted-globals",
       "no-restricted-properties",
       "no-restricted-properties",
       "no-restricted-globals",
       "no-restricted-globals",
     ]);
+  });
+});
+
+describe("insaeng/export-suffix", () => {
+  it.each([
+    "src/data/sources/db/db-source.ts",
+    "src/data/user/user-repo.ts",
+    "src/domain/user/user-entity.ts",
+    "src/domain/sync/sync-repo.ts",
+    "src/app/server.ts",
+  ])("accepts the exports in %s", (file) => {
+    expect(ruleIds(file)).toEqual([]);
+  });
+
+  it.each([
+    ["src/data/sources/db/migration-source.ts", 4],
+    ["src/domain/user/use-cases/rename-user-use-case.ts", 1],
+    ["src/app/http/users/users-route.ts", 1],
+  ])("rejects the exports in %s", (file, count) => {
+    expect(ruleIds(file)).toEqual(
+      Array.from({ length: count }, () => "insaeng/export-suffix"),
+    );
   });
 });

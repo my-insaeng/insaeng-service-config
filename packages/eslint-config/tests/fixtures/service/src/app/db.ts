@@ -1,3 +1,3 @@
-import { pool } from "../data/pool.js";
+import { userRepo } from "../data/user/user-repo.js";
 
-export { pool };
+export { userRepo };

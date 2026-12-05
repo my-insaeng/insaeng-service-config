@@ -29,7 +29,7 @@ The domain holds what the service does, one folder per feature. Files carry the 
 
 - **`<feature>-entity.ts`**: the feature's types and the rules that apply to them.
 - **`<feature>-repo.ts`**: the port, an interface describing the data the feature needs, in domain terms, wherever it comes from.
-- **`use-cases/<use-case>.ts`**: the operations the service offers, one use case per file, such as `use-cases/create-note.ts`. Each use case orchestrates entities over the port.
+- **`use-cases/<use-case>-use-case.ts`**: the operations the service offers, one use case per file, such as `use-cases/create-note-use-case.ts`. Each use case orchestrates entities over the port.
 
 Any other file in the domain is rejected by the lint rules, including files nested deeper inside `use-cases/`.
 
@@ -40,12 +40,12 @@ The domain imports no framework, database or I/O code and makes no network calls
 The data layer makes the domain's ports real. It has two kinds of pieces:
 
 - **Data sources** in `sources/<system>/`, one per external system. A data source owns the connection and the raw calls, parses what comes back with zod, and returns rows or response shapes rather than domain types.
-  - `sources/db/client.ts`: a `pg` Pool, with every row parsed by a zod schema.
-  - `sources/db/migrate.ts`: applies the SQL migrations.
-  - Another service, such as a third-party API, gets its own `sources/<service>/client.ts`.
-- **Repo adapters** in `<feature>/repo.ts`, one per feature. Each implements that feature's port. It decides which data sources to use and maps between their shapes and the domain's entities, so the domain sees one port however many systems sit behind it.
+  - `sources/db/db-source.ts`: a `pg` Pool, with every row parsed by a zod schema.
+  - `sources/db/migration-source.ts`: applies the SQL migrations.
+  - Another service, such as a third-party API, gets its own `sources/<service>/<service>-source.ts`.
+- **Repo adapters** in `<feature>/<feature>-repo.ts`, such as `notes/notes-repo.ts`, one per feature. Each implements that feature's port. It decides which data sources to use and maps between their shapes and the domain's entities, so the domain sees one port however many systems sit behind it.
 
-It depends on the domain for the ports and types it implements, and never on `app/`.
+Any other file in the data layer is rejected by the lint rules. It depends on the domain for the ports and types it implements, and never on `app/`.
 
 ### App: `src/app/`
 
@@ -53,7 +53,7 @@ The app layer is how the outside world reaches the service:
 
 - **`config.ts`**: loads and validates config with zod.
 - **`http/server.ts`**: builds the Hono app, with OpenAPI, `/healthz`, `/readyz` and problem+json errors.
-- **`http/<feature>/routes.ts`**: maps HTTP requests to use cases and their results back to responses.
+- **`http/<feature>/<feature>-route.ts`**: one per feature, such as `http/notes/notes-route.ts`. It maps HTTP requests to use cases and their results back to responses.
 
 It depends on the domain for use cases and types, and never on `data/`. Routes receive the use cases they call rather than building them.
 
@@ -70,12 +70,29 @@ The composition root is the only place that knows every layer. It is two files, 
 
 Wiring is plain function injection. Each use case is a factory that takes a typed `deps` object, such as its repo port, and returns the use case. There is no DI container, so the whole object graph is visible in `dependencies.ts`.
 
+## Naming
+
+File names end with their kind, and the values they export end with the matching suffix:
+
+| File                                                | Exported values                                         |
+| --------------------------------------------------- | ------------------------------------------------------- |
+| `domain/<feature>/<feature>-entity.ts`              | plain names, such as `Note`                             |
+| `domain/<feature>/<feature>-repo.ts`                | `…Repo`, such as `NotesRepo`                            |
+| `domain/<feature>/use-cases/<use-case>-use-case.ts` | `…UseCase`, such as `createNoteUseCase`                 |
+| `data/sources/<system>/<name>-source.ts`            | `…Source`, such as `createDbSource` and `queryDbSource` |
+| `data/<feature>/<feature>-repo.ts`                  | `…Repo`, such as `createNotesRepo`                      |
+| `app/http/<feature>/<feature>-route.ts`             | `…Route`, such as `notesRoute`                          |
+
+Every exported function and constant in a source, repo, use-case or route file takes the suffix, factories and plain functions alike, and may start with `create`. Types, interfaces and classes are exempt, such as `DbSourceOptions` or `TokenRequestError`, and so are entity exports. Other `app/` files, such as `config.ts` and `http/server.ts`, keep free names.
+
+Tests mirror the code they test: `tests/<path>.test.ts` tests `src/<path>.ts`, and `tests/scripts/<path>.test.ts` tests `scripts/<path>.ts`. Only `tests/support/` and `tests/fixtures/` hold other files.
+
 ## A request
 
-1. A route in `app/http/<feature>/routes.ts` calls a use case.
-2. The use case in `domain/<feature>/use-cases/<use-case>.ts` applies the entity rules and calls the repo port.
-3. The port is backed by the adapter in `data/<feature>/repo.ts`, which `dependencies.ts` injected.
-4. The adapter calls its data sources, such as hand-written SQL through `data/sources/db/client.ts`, and maps the results to entities.
+1. A route in `app/http/<feature>/<feature>-route.ts` calls a use case.
+2. The use case in `domain/<feature>/use-cases/<use-case>-use-case.ts` applies the entity rules and calls the repo port.
+3. The port is backed by the adapter in `data/<feature>/<feature>-repo.ts`, which `dependencies.ts` injected.
+4. The adapter calls its data sources, such as hand-written SQL through `data/sources/db/db-source.ts`, and maps the results to entities.
 5. The data source talks to Postgres or the other service and parses the response with zod.
 6. The result returns through the use case to the route, which writes the response.
 
@@ -91,4 +108,4 @@ The database and testing conventions are set by the service template.
 
 ## Enforcement
 
-The folder layout and import directions are enforced by `@insaeng/eslint-config` in `pnpm lint`. The rules are in [`packages/eslint-config/src/boundaries.ts`](packages/eslint-config/src/boundaries.ts).
+The folder layout, file and export names, mirrored tests and import directions are enforced by `@insaeng/eslint-config` in `pnpm lint`. The rules are in [`packages/eslint-config/src/boundaries.ts`](packages/eslint-config/src/boundaries.ts), [`naming.ts`](packages/eslint-config/src/naming.ts) and [`test-layout.ts`](packages/eslint-config/src/test-layout.ts).
