@@ -36,7 +36,7 @@ describe("boundaries/dependencies", () => {
     "src/domain/user/use-cases/find-user-use-case.ts",
     "src/domain/billing/use-cases/charge-payer-use-case.ts",
     "src/data/user/user-repo.ts",
-    "src/app/server.ts",
+    "src/app/http/http-server.ts",
     "src/dependencies.ts",
     "src/main.ts",
   ])("allows the imports in %s", (file) => {
@@ -46,9 +46,9 @@ describe("boundaries/dependencies", () => {
   it.each([
     "src/domain/order/use-cases/place-order-use-case.ts",
     "src/data/server/server-repo.ts",
-    "src/app/db.ts",
-    "src/app/start.ts",
-    "src/app/user-lookup.ts",
+    "src/app/db/db-config.ts",
+    "src/app/http/http-runner.ts",
+    "src/app/http/users/user-lookup-middleware.ts",
     "src/data/wiring/wiring-repo.ts",
   ])("rejects the import in %s", (file) => {
     expect(ruleIds(file)).toEqual(["boundaries/dependencies"]);
@@ -63,6 +63,11 @@ describe("boundaries/no-unknown-files", () => {
     "src/data/sources/memory/memory-source.ts",
     "src/data/sources/db/db-source.ts",
     "src/data/user/user-repo.ts",
+    "src/app/app-config.ts",
+    "src/app/cli/migrate-command.ts",
+    "src/app/http/auth-middleware.ts",
+    "src/app/http/problem-error-handler.ts",
+    "src/app/http/users/users-schema.ts",
     "src/dependencies.ts",
     "src/main.ts",
   ])("accepts %s", (file) => {
@@ -77,6 +82,8 @@ describe("boundaries/no-unknown-files", () => {
     "src/domain/user/use-cases/remove-user.ts",
     "src/data/pool.ts",
     "src/data/sources/db/client.ts",
+    "src/app/config.ts",
+    "src/app/http/routes.ts",
   ])("rejects %s", (file) => {
     expect(ruleIds(file)).toEqual(["boundaries/no-unknown-files"]);
   });
@@ -136,7 +143,12 @@ describe("insaeng/export-suffix", () => {
     "src/data/user/user-repo.ts",
     "src/domain/user/user-entity.ts",
     "src/domain/sync/sync-repo.ts",
-    "src/app/server.ts",
+    "src/app/app-config.ts",
+    "src/app/cli/migrate-command.ts",
+    "src/app/http/auth-middleware.ts",
+    "src/app/http/http-server.ts",
+    "src/app/http/problem-error-handler.ts",
+    "src/app/http/users/users-schema.ts",
   ])("accepts the exports in %s", (file) => {
     expect(ruleIds(file)).toEqual([]);
   });
@@ -145,6 +157,7 @@ describe("insaeng/export-suffix", () => {
     ["src/data/sources/db/migration-source.ts", 4],
     ["src/domain/user/use-cases/rename-user-use-case.ts", 1],
     ["src/app/http/users/users-route.ts", 1],
+    ["src/app/http/request-middleware.ts", 1],
   ])("rejects the exports in %s", (file, count) => {
     expect(ruleIds(file)).toEqual(
       Array.from({ length: count }, () => "insaeng/export-suffix"),

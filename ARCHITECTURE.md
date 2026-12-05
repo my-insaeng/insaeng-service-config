@@ -49,11 +49,14 @@ Any other file in the data layer is rejected by the lint rules. It depends on th
 
 ### App: `src/app/`
 
-The app layer is how the outside world reaches the service:
+The app layer is how the outside world reaches the service. Its folders are free, one per adapter such as `http/` or `cli/` and one per feature inside it, but every file carries one of the app kinds listed under [Naming](#naming):
 
-- **`config.ts`**: loads and validates config with zod.
-- **`http/server.ts`**: builds the Hono app, with OpenAPI, `/healthz`, `/readyz` and problem+json errors.
+- **`app-config.ts`**: loads and validates config with zod.
+- **`http/http-server.ts`**: builds the Hono app, with OpenAPI, `/healthz` and `/readyz`.
+- **`http/problem-error-handler.ts`**: turns errors into problem+json responses.
+- **`http/http-runner.ts`**: starts and stops the HTTP server.
 - **`http/<feature>/<feature>-route.ts`**: one per feature, such as `http/notes/notes-route.ts`. It maps HTTP requests to use cases and their results back to responses.
+- **`http/<feature>/<feature>-schema.ts`**: the request and response schemas for that feature's routes, such as `http/notes/notes-schema.ts`.
 
 It depends on the domain for use cases and types, and never on `data/`. Routes receive the use cases they call rather than building them.
 
@@ -81,9 +84,16 @@ File names end with their kind, and the values they export end with the matching
 | `domain/<feature>/use-cases/<use-case>-use-case.ts` | `…UseCase`, such as `createNoteUseCase`                 |
 | `data/sources/<system>/<name>-source.ts`            | `…Source`, such as `createDbSource` and `queryDbSource` |
 | `data/<feature>/<feature>-repo.ts`                  | `…Repo`, such as `createNotesRepo`                      |
-| `app/http/<feature>/<feature>-route.ts`             | `…Route`, such as `notesRoute`                          |
+| `app/**/<feature>-route.ts`                         | `…Route`, such as `notesRoute`                          |
+| `app/**/<feature>-schema.ts`                        | `…Schema`, such as `notesSchema`                        |
+| `app/**/<name>-middleware.ts`                       | `…Middleware`, such as `authMiddleware`                 |
+| `app/**/<name>-error-handler.ts`                    | `…ErrorHandler`, such as `problemErrorHandler`          |
+| `app/**/<name>-server.ts`                           | `…Server`, such as `createHttpServer`                   |
+| `app/**/<name>-runner.ts`                           | `…Runner`, such as `httpRunner`                         |
+| `app/**/<name>-config.ts`                           | `…Config`, such as `loadAppConfig`                      |
+| `app/**/<name>-command.ts`                          | `…Command`, such as `migrateCommand`                    |
 
-Every exported function and constant in a source, repo, use-case or route file takes the suffix, factories and plain functions alike, and may start with `create`. Types, interfaces and classes are exempt, such as `DbSourceOptions` or `TokenRequestError`, and so are entity exports. Other `app/` files, such as `config.ts` and `http/server.ts`, keep free names.
+Every exported function and constant in a file of any kind but entity takes the suffix, factories and plain functions alike, and may start with `create`. Types, interfaces and classes are exempt, such as `DbSourceOptions` or `TokenRequestError`, and so are entity exports. A file exports only its kind: a helper that fits no kind stays unexported in the file that uses it. Any other file name in `domain/`, `data/` or `app/` is rejected.
 
 Tests mirror the code they test: `tests/<path>.test.ts` tests `src/<path>.ts`, and `tests/scripts/<path>.test.ts` tests `scripts/<path>.ts`. Only `tests/support/` and `tests/fixtures/` hold other files.
 

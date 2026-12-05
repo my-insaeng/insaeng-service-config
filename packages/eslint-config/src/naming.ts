@@ -2,11 +2,22 @@ import { basename } from "node:path";
 import type { ESLint, Rule } from "eslint";
 import { defineConfig } from "eslint/config";
 
+export const appSuffixes = {
+  route: "Route",
+  schema: "Schema",
+  middleware: "Middleware",
+  "error-handler": "ErrorHandler",
+  server: "Server",
+  runner: "Runner",
+  config: "Config",
+  command: "Command",
+} as const;
+
 const suffixes = {
   source: "Source",
   repo: "Repo",
   "use-case": "UseCase",
-  route: "Route",
+  ...appSuffixes,
 } as const;
 
 type Kind = keyof typeof suffixes;
@@ -22,7 +33,7 @@ export const exportSuffixRule: Rule.RuleModule = {
     type: "problem",
     docs: {
       description:
-        "Require values exported from source, repo, use-case and route files to end with Source, Repo, UseCase or Route",
+        "Require values exported from suffixed source, repo, use-case and app files to end with the matching suffix",
     },
     messages: {
       suffix:

@@ -1,3 +1,3 @@
-import { app } from "../../app/server.js";
+import { httpServer } from "../../app/http/http-server.js";
 
-export const serverRepo = app;
+export const serverRepo = httpServer;

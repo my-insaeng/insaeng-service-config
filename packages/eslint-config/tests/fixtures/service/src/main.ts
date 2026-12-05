@@ -1,3 +1,3 @@
-import { app, findUserUseCase, userRepo } from "./dependencies.js";
+import { findUserUseCase, httpServer, userRepo } from "./dependencies.js";
 
-export { app, findUserUseCase, userRepo };
+export { findUserUseCase, httpServer, userRepo };
