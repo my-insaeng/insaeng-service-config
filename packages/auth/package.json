@@ -12,7 +12,8 @@
     ".": "./src/dependencies.ts",
     "./client": "./src/data/sources/oauth/oauth-source.ts",
     "./testing": "./src/data/sources/jwks/test-issuer-source.ts",
-    "./domain": "./src/domain/auth/auth-entity.ts"
+    "./domain": "./src/domain/auth/auth-entity.ts",
+    "./hono": "./src/app/http/auth.ts"
   },
   "publishConfig": {
     "access": "public",
@@ -33,6 +34,10 @@
       "./domain": {
         "types": "./dist/domain/auth/auth-entity.d.ts",
         "default": "./dist/domain/auth/auth-entity.js"
+      },
+      "./hono": {
+        "types": "./dist/app/http/auth.d.ts",
+        "default": "./dist/app/http/auth.js"
       }
     }
   },
@@ -48,9 +53,23 @@
     "@cedar-policy/cedar-wasm": "4.15.0",
     "jose": "6.2.19"
   },
+  "peerDependencies": {
+    "@hono/zod-openapi": "^1.6.3",
+    "hono": "^4.13.23"
+  },
+  "peerDependenciesMeta": {
+    "@hono/zod-openapi": {
+      "optional": true
+    },
+    "hono": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@hono/zod-openapi": "1.6.3",
     "@insaeng/tsconfig": "workspace:*",
     "@types/node": "24.19.4",
+    "hono": "4.13.23",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   }
