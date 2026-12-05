@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import type { Rule } from "eslint";
 import { defineConfig } from "eslint/config";
+import { exportSuffixRule } from "./naming.js";
 
 const packageRoots = new Map<string, string | undefined>();
 
@@ -74,12 +75,19 @@ export const mirroredTestsRule: Rule.RuleModule = {
   },
 };
 
+export const insaengPlugin = {
+  rules: {
+    "mirrored-tests": mirroredTestsRule,
+    "export-suffix": exportSuffixRule,
+  },
+};
+
 export function testLayout() {
   return defineConfig({
     name: "insaeng/test-layout",
     files: ["**/tests/**"],
     plugins: {
-      insaeng: { rules: { "mirrored-tests": mirroredTestsRule } },
+      insaeng: insaengPlugin,
     },
     rules: {
       "insaeng/mirrored-tests": "error",
