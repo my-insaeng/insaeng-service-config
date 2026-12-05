@@ -1,5 +1,12 @@
 # @insaeng/eslint-config
 
+## 0.5.0
+
+### Minor Changes
+
+- 66e11ba: The domain layer may import `@insaeng/auth/domain` but no other part of `@insaeng/auth`. When `boundaries()` gets a `rootDir`, files outside it count as external, so a workspace package is treated the same as an installed one.
+- f63adef: Add the `insaeng/mirrored-tests` rule for `tests/**` files: each `tests/<path>.test.ts` must mirror `src/<path>.ts` in its package (or `<path>.ts` when `<path>` starts with `scripts/`), and any other file under `tests/` must live in `tests/support/` or `tests/fixtures/`.
+
 ## 0.4.0
 
 ### Minor Changes
