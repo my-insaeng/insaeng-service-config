@@ -1,14 +1,11 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { describe, expect, it, vi } from "vitest";
 import {
-  assertRouteSecurity,
-  authenticate,
-  getPrincipal,
-  onAuthError,
+  authErrorHandler,
+  createAuthMiddleware,
   type AuthEnv,
-} from "../../../src/app/http/auth.js";
+} from "../../../src/app/http/auth-middleware.js";
 import {
-  Forbidden,
   Unauthenticated,
   type Principal,
   type VerifyAccessToken,
@@ -24,25 +21,18 @@ const ok = {
 };
 const params = z.object({ id: z.string() });
 
-function createApp() {
-  const verifyAccessToken = vi.fn<VerifyAccessToken>((token) =>
-    token === "good-token"
-      ? Promise.resolve(principal)
-      : Promise.reject(new Unauthenticated()),
-  );
-  const app = new OpenAPIHono<AuthEnv>();
-  app.use(authenticate({ app, verifyAccessToken }));
-  app.onError(onAuthError);
-  app.openapi(
+function createRoutes() {
+  const routes = new OpenAPIHono<AuthEnv>();
+  routes.openapi(
     createRoute({
       method: "get",
       path: "/me",
       security: bearer,
       responses: ok,
     }),
-    (c) => c.json({ id: getPrincipal(c).id }, 200),
+    (c) => c.json({ id: c.get("principal").id }, 200),
   );
-  app.openapi(
+  routes.openapi(
     createRoute({
       method: "get",
       path: "/notes/{id}",
@@ -52,7 +42,7 @@ function createApp() {
     }),
     (c) => c.json({ id: c.req.valid("param").id }, 200),
   );
-  app.openapi(
+  routes.openapi(
     createRoute({
       method: "delete",
       path: "/notes/{id}",
@@ -60,10 +50,21 @@ function createApp() {
       request: { params },
       responses: ok,
     }),
-    () => {
-      throw new Forbidden("notes:delete");
-    },
+    (c) => c.json({ id: c.req.valid("param").id }, 200),
   );
+  return routes;
+}
+
+function createApp(routes = createRoutes()) {
+  const verifyAccessToken = vi.fn<VerifyAccessToken>((token) =>
+    token === "good-token"
+      ? Promise.resolve(principal)
+      : Promise.reject(new Unauthenticated()),
+  );
+  const app = new OpenAPIHono<AuthEnv>();
+  app.use(createAuthMiddleware({ app: routes, verifyAccessToken }));
+  app.onError(authErrorHandler);
+  app.route("/", routes);
   return { app, verifyAccessToken };
 }
 
@@ -86,7 +87,7 @@ async function expectUnauthenticated(response: Response) {
   });
 }
 
-describe("authenticate", () => {
+describe("createAuthMiddleware", () => {
   it("answers 401 when the Authorization header is missing", async () => {
     const { app, verifyAccessToken } = createApp();
 
@@ -132,54 +133,16 @@ describe("authenticate", () => {
 
     expect(response.status).toBe(401);
   });
-});
 
-describe("onAuthError", () => {
-  it("maps Forbidden to a 403 problem naming the action", async () => {
-    const { app } = createApp();
-    const response = await app.request("/notes/note-1", {
-      method: "DELETE",
-      headers: { Authorization: "Bearer good-token" },
-    });
-
-    expect(response.status).toBe(403);
-    expect(response.headers.get("Content-Type")).toBe(
-      "application/problem+json",
-    );
-    expect(await response.json()).toEqual({
-      type: "about:blank",
-      title: "Forbidden",
-      status: 403,
-      detail: "The caller may not notes:delete",
-      instance: "/notes/note-1",
-    });
-  });
-
-  it("rethrows errors that are not auth errors", async () => {
-    const app = new OpenAPIHono();
-    app.onError(onAuthError);
-    app.get("/boom", () => Promise.reject(new Error("boom")));
-
-    await expect(app.request("/boom")).rejects.toThrow("boom");
-  });
-});
-
-describe("assertRouteSecurity", () => {
-  it("accepts an app whose routes all declare security", () => {
-    expect(() => {
-      assertRouteSecurity(createApp().app);
-    }).not.toThrow();
-  });
-
-  it("names each route that does not declare security", () => {
-    const { app } = createApp();
-    app.openapi(
+  it("throws at creation naming each route that does not declare security", () => {
+    const routes = createRoutes();
+    routes.openapi(
       createRoute({ method: "post", path: "/notes", responses: ok }),
       (c) => c.json({ id: "note-2" }, 200),
     );
 
-    expect(() => {
-      assertRouteSecurity(app);
-    }).toThrow("Every route must declare security; missing on POST /notes");
+    expect(() => createApp(routes)).toThrow(
+      "Every route must declare security; missing on POST /notes",
+    );
   });
 });

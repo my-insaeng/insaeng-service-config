@@ -13,7 +13,7 @@
     "./client": "./src/data/sources/oauth/oauth-source.ts",
     "./testing": "./src/data/sources/jwks/test-issuer-source.ts",
     "./domain": "./src/domain/auth/auth-entity.ts",
-    "./hono": "./src/app/http/auth.ts"
+    "./hono": "./src/app/http/auth-middleware.ts"
   },
   "publishConfig": {
     "access": "public",
@@ -36,8 +36,8 @@
         "default": "./dist/domain/auth/auth-entity.js"
       },
       "./hono": {
-        "types": "./dist/app/http/auth.d.ts",
-        "default": "./dist/app/http/auth.js"
+        "types": "./dist/app/http/auth-middleware.d.ts",
+        "default": "./dist/app/http/auth-middleware.js"
       }
     }
   },
