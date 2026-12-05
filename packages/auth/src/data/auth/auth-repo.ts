@@ -1,6 +1,12 @@
+import { randomUUID } from "node:crypto";
 import { errors } from "jose";
 import type { Principal } from "../../domain/auth/auth-entity.js";
 import type { AuthRepo } from "../../domain/auth/auth-repo.js";
+import type {
+  CedarEntity,
+  CedarEntityUid,
+  CedarSource,
+} from "../sources/cedar/cedar-source.js";
 import type {
   AccessTokenClaims,
   JwksSource,
@@ -8,6 +14,13 @@ import type {
 
 export interface AuthRepoDeps {
   jwks: JwksSource;
+  cedar: CedarSource;
+}
+
+export interface AuthResource {
+  type: string;
+  id?: string;
+  [attribute: string]: unknown;
 }
 
 const rejectedTokenErrors = [
@@ -40,9 +53,18 @@ function toPrincipal(claims: AccessTokenClaims): Principal {
   return principal;
 }
 
+function toEntity(
+  uid: CedarEntityUid,
+  attrs: Record<string, unknown> = {},
+  parents: CedarEntityUid[] = [],
+): CedarEntity {
+  return { uid, attrs: attrs as CedarEntity["attrs"], parents };
+}
+
 export function createAuthRepo({
   jwks,
-}: AuthRepoDeps): Pick<AuthRepo, "findPrincipal"> {
+  cedar,
+}: AuthRepoDeps): AuthRepo<string, AuthResource> {
   return {
     async findPrincipal(accessToken) {
       try {
@@ -53,6 +75,26 @@ export function createAuthRepo({
         }
         throw error;
       }
+    },
+    can(principal, action, { type, id = randomUUID(), ...attributes }) {
+      const principalUid = {
+        type: principal.kind === "client" ? "Client" : "User",
+        id: principal.id,
+      };
+      const roles = principal.roles.map((role) => ({ type: "Role", id: role }));
+      const resourceUid = { type, id };
+      return Promise.resolve(
+        cedar.isAuthorized({
+          principal: principalUid,
+          action: { type: "Action", id: action },
+          resource: resourceUid,
+          entities: [
+            toEntity(principalUid, {}, roles),
+            ...roles.map((role) => toEntity(role)),
+            toEntity(resourceUid, attributes),
+          ],
+        }),
+      );
     },
   };
 }
