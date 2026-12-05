@@ -1,5 +1,24 @@
 # @insaeng/auth
 
+## 0.5.0
+
+### Minor Changes
+
+- 3ac32f2: Add a Cedar source that loads a service's `schema.cedarschema` and `policies/*.cedar`, validates the policies against the schema and throws with every error when any are invalid, then answers authorization requests in-process. It depends on `@cedar-policy/cedar-wasm` 4.15.0. A later release wires it into `createAuth`.
+- 19a4e62: Check permissions with the Cedar policies kept in each service.
+
+  - Breaking: `createAuth` now also takes `authzDir`, a folder holding `schema.cedarschema` and `policies/*.cedar`. It validates the policies against the schema at startup and throws with every error when any are invalid.
+  - `createAuth` now returns `assertCan` too, and its `authRepo` answers `can(principal, action, resource)`. The caller is a `User` or `Client` entity with a `Role` parent for each of its roles, the action is `Action::"<action>"`, and the resource `{ type, id?, ...attributes }` becomes an entity with those attributes, so policies can grant by role or by resource attributes such as the owner.
+
+- f21aba2: Add the `@insaeng/auth/hono` entry point, with `hono` and `@hono/zod-openapi` as optional peer dependencies.
+
+  - `createAuthMiddleware({ app, verifyAccessToken })` reads every route's OpenAPI `security` from `app` when it is created and throws, naming each method and path, if any route declares none. Routes declaring `security: []` are public and skip authentication. Every other request needs `Authorization: Bearer <token>`; the verified caller is read with `c.get("principal")` under the exported `AuthEnv` type, and a missing or rejected token gets a 401 problem+json response with `WWW-Authenticate: Bearer`.
+  - `authErrorHandler` maps a thrown `Forbidden` to a 403 problem+json response naming the action and `Unauthenticated` to a 401, and rethrows anything else.
+
+- 53cd135: Add the `insaeng-auth types` command. It reads a service's `authz/schema.cedarschema` and writes `src/domain/authz/authz-entity.ts` with an `Action` union of the schema's action ids and one type per entity with its attributes, so a misspelt action or attribute fails typecheck. `--dir` and `--out` change the paths, and `--check` exits non-zero naming the file when it is stale, for CI.
+- ad5db61: Add the authz types generator use case. It turns a Cedar schema's namespaces, entity types and action ids into TypeScript: an `Action` union of the action ids and one type per entity with its attributes, formatted as Prettier formats it. A later release adds the command that runs it.
+- e505fba: Add a Cedar schema source that reads a service's `schema.cedarschema`, converts it with `@cedar-policy/cedar-wasm` and returns its namespaces, entity types with their attribute types, and action ids, with common types resolved. It throws with every error when the schema does not parse. A later release uses it in the `insaeng-auth types` command.
+
 ## 0.4.0
 
 ### Minor Changes
