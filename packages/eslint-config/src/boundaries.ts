@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import { createConfig } from "@boundaries/eslint-plugin/config";
 import { defineConfig } from "eslint/config";
+import { appSuffixes } from "./naming.js";
 
 export interface BoundariesOptions {
   rootDir?: string | undefined;
@@ -68,9 +69,16 @@ export function boundaries(options: BoundariesOptions = {}) {
         "boundaries/files": [
           { category: "domain", pattern: "src/domain/*/*-entity.ts" },
           { category: "port", pattern: "src/domain/*/*-repo.ts" },
-          { category: "domain", pattern: "src/domain/*/use-cases/*.ts" },
-          { category: "data", pattern: "src/data/**" },
-          { category: "app", pattern: "src/app/**" },
+          {
+            category: "domain",
+            pattern: "src/domain/*/use-cases/*-use-case.ts",
+          },
+          { category: "data", pattern: "src/data/sources/*/*-source.ts" },
+          { category: "data", pattern: "src/data/*/*-repo.ts" },
+          ...Object.keys(appSuffixes).map((kind) => ({
+            category: "app",
+            pattern: `src/app/**/*-${kind}.ts`,
+          })),
           { category: "main", pattern: "src/main.ts" },
           { category: "main", pattern: "src/dependencies.ts" },
         ],

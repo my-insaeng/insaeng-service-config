@@ -2,7 +2,8 @@ import { defineConfig } from "eslint/config";
 import eslintConfigPrettier from "eslint-config-prettier";
 import tseslint from "typescript-eslint";
 import { boundaries } from "./boundaries.js";
-import { testLayout } from "./test-layout.js";
+import { naming } from "./naming.js";
+import { insaengPlugin, testLayout } from "./test-layout.js";
 
 export interface InsaengOptions {
   tsconfigRootDir?: string;
@@ -28,6 +29,7 @@ export function insaeng(options: InsaengOptions = {}): InsaengConfig {
     },
     boundaries({ rootDir: tsconfigRootDir }),
     testLayout(),
+    naming(insaengPlugin),
     eslintConfigPrettier,
   );
 }
