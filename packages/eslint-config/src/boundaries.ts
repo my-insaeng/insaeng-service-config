@@ -74,7 +74,10 @@ export function boundaries(options: BoundariesOptions = {}) {
           { category: "main", pattern: "src/main.ts" },
           { category: "main", pattern: "src/dependencies.ts" },
         ],
-        ...(rootDir !== undefined && { "boundaries/root-path": rootDir }),
+        ...(rootDir !== undefined && {
+          "boundaries/root-path": rootDir,
+          "boundaries/flag-as-external": { outsideRootPath: true },
+        }),
       },
       rules: {
         "boundaries/dependencies": [
@@ -133,6 +136,11 @@ export function boundaries(options: BoundariesOptions = {}) {
               {
                 regex: `^(node:)?(${bannedDomainNodeModules.join("|")})(/.*)?$`,
                 message: "The domain layer must not do I/O.",
+              },
+              {
+                regex: "^@insaeng/auth(?!/domain$)(/.*)?$",
+                message:
+                  "The domain layer may import only @insaeng/auth/domain.",
               },
             ],
           },

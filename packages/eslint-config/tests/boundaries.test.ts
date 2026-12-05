@@ -93,6 +93,17 @@ describe("no-restricted-imports in the domain", () => {
       Array.from({ length: 3 }, () => "no-restricted-imports"),
     );
   });
+
+  it("allows the @insaeng/auth domain entry point", () => {
+    expect(ruleIds("src/domain/user/use-cases/identify-caller.ts")).toEqual([]);
+  });
+
+  it("rejects the rest of @insaeng/auth", () => {
+    expect(ruleIds("src/domain/user/use-cases/verify-caller.ts")).toEqual([
+      "no-restricted-imports",
+      "no-restricted-imports",
+    ]);
+  });
 });
 
 describe("network globals in the domain", () => {
