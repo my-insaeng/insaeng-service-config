@@ -7,7 +7,7 @@ import {
   type JSONWebKeySet,
   type JWTVerifyGetKey,
 } from "jose";
-import type { AccessTokenClaims } from "./verify.js";
+import type { AccessTokenClaims } from "./client.js";
 
 export interface TestIssuerOptions {
   issuer?: string;

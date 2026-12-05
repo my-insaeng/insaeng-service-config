@@ -2,8 +2,11 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { errors } from "jose";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createTestIssuer, type TestIssuer } from "../src/testing.js";
-import { verifyAccessToken } from "../src/verify.js";
+import { createJwksClient } from "../../../../src/data/sources/jwks/client.js";
+import {
+  createTestIssuer,
+  type TestIssuer,
+} from "../../../../src/data/sources/jwks/test-issuer.js";
 
 let issuer: TestIssuer;
 
@@ -12,14 +15,14 @@ beforeAll(async () => {
 });
 
 function verify(token: string) {
-  return verifyAccessToken(token, {
+  return createJwksClient({
     keys: issuer.keys,
     issuer: issuer.issuer,
     audience: issuer.audience,
-  });
+  }).verify(token);
 }
 
-describe("verifyAccessToken", () => {
+describe("JwksClient.verify", () => {
   it("returns the claims of a valid token", async () => {
     const token = await issuer.signAccessToken({
       sub: "user-1",
@@ -103,7 +106,7 @@ describe("verifyAccessToken", () => {
   });
 });
 
-describe("verifyAccessToken with a JWKS URL", () => {
+describe("JwksClient with a JWKS URL", () => {
   let server: Server;
   let jwksUrl: string;
 
@@ -130,11 +133,11 @@ describe("verifyAccessToken with a JWKS URL", () => {
     });
 
     await expect(
-      verifyAccessToken(token, {
+      createJwksClient({
         jwksUrl,
         issuer: issuer.issuer,
         audience: issuer.audience,
-      }),
+      }).verify(token),
     ).resolves.toEqual({ sub: "user-3", roles: ["member"] });
   });
 });

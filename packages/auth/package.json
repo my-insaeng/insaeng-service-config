@@ -9,20 +9,25 @@
   },
   "type": "module",
   "exports": {
-    ".": "./src/verify.ts",
-    "./testing": "./src/testing.ts"
+    ".": "./src/dependencies.ts",
+    "./testing": "./src/data/sources/jwks/test-issuer.ts",
+    "./domain": "./src/domain/auth/auth-entity.ts"
   },
   "publishConfig": {
     "access": "public",
     "provenance": true,
     "exports": {
       ".": {
-        "types": "./dist/verify.d.ts",
-        "default": "./dist/verify.js"
+        "types": "./dist/dependencies.d.ts",
+        "default": "./dist/dependencies.js"
       },
       "./testing": {
-        "types": "./dist/testing.d.ts",
-        "default": "./dist/testing.js"
+        "types": "./dist/data/sources/jwks/test-issuer.d.ts",
+        "default": "./dist/data/sources/jwks/test-issuer.js"
+      },
+      "./domain": {
+        "types": "./dist/domain/auth/auth-entity.d.ts",
+        "default": "./dist/domain/auth/auth-entity.js"
       }
     }
   },

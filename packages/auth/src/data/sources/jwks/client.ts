@@ -14,24 +14,15 @@ export interface AccessTokenClaims {
   name?: string;
 }
 
-export type AccessTokenKeys =
-  { jwksUrl: string | URL } | { keys: JWTVerifyGetKey };
+export type JwksKeys = { jwksUrl: string | URL } | { keys: JWTVerifyGetKey };
 
-export type VerifyAccessTokenOptions = AccessTokenKeys & {
+export type JwksClientOptions = JwksKeys & {
   issuer: string;
   audience: string;
 };
 
-const remoteKeySets = new Map<string, JWTVerifyGetKey>();
-
-function remoteKeySet(jwksUrl: string | URL): JWTVerifyGetKey {
-  const href = new URL(jwksUrl).href;
-  let keySet = remoteKeySets.get(href);
-  if (keySet === undefined) {
-    keySet = createRemoteJWKSet(new URL(href));
-    remoteKeySets.set(href, keySet);
-  }
-  return keySet;
+export interface JwksClient {
+  verify(accessToken: string): Promise<AccessTokenClaims>;
 }
 
 function invalidClaim(
@@ -74,17 +65,21 @@ function toClaims(payload: JWTPayload): AccessTokenClaims {
   return claims;
 }
 
-export async function verifyAccessToken(
-  token: string,
-  options: VerifyAccessTokenOptions,
-): Promise<AccessTokenClaims> {
-  const keys = "keys" in options ? options.keys : remoteKeySet(options.jwksUrl);
-  const { payload } = await jwtVerify(token, keys, {
-    typ: "at+jwt",
-    issuer: options.issuer,
-    audience: options.audience,
-    algorithms: ["EdDSA"],
-    requiredClaims: ["exp", "sub"],
-  });
-  return toClaims(payload);
+export function createJwksClient(options: JwksClientOptions): JwksClient {
+  const keys =
+    "keys" in options
+      ? options.keys
+      : createRemoteJWKSet(new URL(options.jwksUrl));
+  return {
+    async verify(accessToken) {
+      const { payload } = await jwtVerify(accessToken, keys, {
+        typ: "at+jwt",
+        issuer: options.issuer,
+        audience: options.audience,
+        algorithms: ["EdDSA"],
+        requiredClaims: ["exp", "sub"],
+      });
+      return toClaims(payload);
+    },
+  };
 }
