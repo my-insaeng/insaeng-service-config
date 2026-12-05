@@ -1,0 +1,11 @@
+entity Role;
+entity User in [Role];
+entity Client in [Role];
+entity Note {
+  owner: User,
+};
+
+action "notes:read", "notes:write", "notes:delete" appliesTo {
+  principal: [User, Client],
+  resource: Note,
+};

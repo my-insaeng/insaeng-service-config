@@ -45,6 +45,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@cedar-policy/cedar-wasm": "4.15.0",
     "jose": "6.2.19"
   },
   "devDependencies": {
