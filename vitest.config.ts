@@ -1,10 +1,17 @@
 import { globSync } from "node:fs";
-import { defineConfig } from "vitest/config";
+import { dirname } from "node:path";
+import { configDefaults, defineConfig } from "vitest/config";
 
-const hasPackages = globSync("packages/*/package.json").length > 0;
+const packageDirs = globSync("packages/*/package.json").map(dirname);
 
 export default defineConfig({
   test: {
-    ...(hasPackages && { projects: ["packages/*"] }),
+    exclude: [...configDefaults.exclude, "**/tests/fixtures/**"],
+    ...(packageDirs.length > 0 && {
+      projects: packageDirs.map((root) => ({
+        extends: true,
+        test: { root },
+      })),
+    }),
   },
 });

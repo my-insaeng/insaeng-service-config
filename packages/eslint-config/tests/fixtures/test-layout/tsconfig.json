@@ -1,0 +1,7 @@
+{
+  "extends": "@insaeng/tsconfig/node-service.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["src", "scripts", "tests"]
+}
