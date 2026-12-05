@@ -2,11 +2,11 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { errors } from "jose";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createJwksClient } from "../src/data/sources/jwks/client.js";
+import { createJwksClient } from "../../../../src/data/sources/jwks/client.js";
 import {
   createTestIssuer,
   type TestIssuer,
-} from "../src/data/sources/jwks/test-issuer.js";
+} from "../../../../src/data/sources/jwks/test-issuer.js";
 
 let issuer: TestIssuer;
 

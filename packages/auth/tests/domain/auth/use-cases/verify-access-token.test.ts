@@ -3,8 +3,8 @@ import {
   Unauthenticated,
   type AuthRepo,
   type Principal,
-} from "../src/domain/auth/auth-entity.js";
-import { verifyAccessToken } from "../src/domain/auth/use-cases/verify-access-token.js";
+} from "../../../../src/domain/auth/auth-entity.js";
+import { verifyAccessToken } from "../../../../src/domain/auth/use-cases/verify-access-token.js";
 
 const principal: Principal = { kind: "user", id: "user-1", roles: ["member"] };
 

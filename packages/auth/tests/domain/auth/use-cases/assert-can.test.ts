@@ -3,8 +3,8 @@ import {
   Forbidden,
   type AuthRepo,
   type Principal,
-} from "../src/domain/auth/auth-entity.js";
-import { assertCan } from "../src/domain/auth/use-cases/assert-can.js";
+} from "../../../../src/domain/auth/auth-entity.js";
+import { assertCan } from "../../../../src/domain/auth/use-cases/assert-can.js";
 
 type Action = "notes:read" | "notes:write";
 interface Note {

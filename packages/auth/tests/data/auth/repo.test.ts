@@ -2,12 +2,12 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { errors } from "jose";
 import { beforeAll, describe, expect, it } from "vitest";
-import { createAuthRepo } from "../src/data/auth/repo.js";
-import { createJwksClient } from "../src/data/sources/jwks/client.js";
+import { createAuthRepo } from "../../../src/data/auth/repo.js";
+import { createJwksClient } from "../../../src/data/sources/jwks/client.js";
 import {
   createTestIssuer,
   type TestIssuer,
-} from "../src/data/sources/jwks/test-issuer.js";
+} from "../../../src/data/sources/jwks/test-issuer.js";
 
 let issuer: TestIssuer;
 
