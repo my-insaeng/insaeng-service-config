@@ -1,5 +1,5 @@
-import { app } from "./app/server.js";
-import { pool } from "./data/pool.js";
-import { findUser } from "./domain/user/use-cases/find-user.js";
+import { httpServer } from "./app/http/http-server.js";
+import { userRepo } from "./data/user/user-repo.js";
+import { findUserUseCase } from "./domain/user/use-cases/find-user-use-case.js";
 
-export { app, findUser, pool };
+export { findUserUseCase, httpServer, userRepo };
