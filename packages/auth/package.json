@@ -68,9 +68,9 @@
   "devDependencies": {
     "@hono/zod-openapi": "1.6.3",
     "@insaeng/tsconfig": "workspace:*",
-    "@types/node": "24.19.4",
+    "@types/node": "26.6.11",
     "hono": "4.13.23",
-    "typescript": "6.0.3",
+    "typescript": "7.0.2",
     "vitest": "5.1.2"
   }
 }
