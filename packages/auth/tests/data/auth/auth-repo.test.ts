@@ -1,14 +1,20 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
+import { join } from "node:path";
 import { errors } from "jose";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createAuthRepo } from "../../../src/data/auth/auth-repo.js";
+import { createCedarSource } from "../../../src/data/sources/cedar/cedar-source.js";
 import { createJwksSource } from "../../../src/data/sources/jwks/jwks-source.js";
 import {
   createTestIssuerSource,
   type TestIssuer,
 } from "../../../src/data/sources/jwks/test-issuer-source.js";
+import type { Principal } from "../../../src/domain/auth/auth-entity.js";
 
+const cedar = createCedarSource({
+  dir: join(import.meta.dirname, "../../fixtures/authz"),
+});
 let issuer: TestIssuer;
 
 beforeAll(async () => {
@@ -22,6 +28,7 @@ function authRepo() {
       issuer: issuer.issuer,
       audience: issuer.audience,
     }),
+    cedar,
   });
 }
 
@@ -85,6 +92,7 @@ describe("AuthRepo.findPrincipal", () => {
         issuer: issuer.issuer,
         audience: issuer.audience,
       }),
+      cedar,
     });
 
     try {
@@ -94,5 +102,65 @@ describe("AuthRepo.findPrincipal", () => {
     } finally {
       await new Promise((resolve) => server.close(resolve));
     }
+  });
+});
+
+describe("AuthRepo.can", () => {
+  function user(id: string, roles: string[]): Principal {
+    return { kind: "user", id, roles };
+  }
+  const note = {
+    type: "Note",
+    id: "note-1",
+    owner: { type: "User", id: "owner" },
+  };
+
+  it("allows an action a role grants", async () => {
+    await expect(
+      authRepo().can(user("user-1", ["viewer"]), "notes:read", note),
+    ).resolves.toBe(true);
+  });
+
+  it("denies an action the caller's roles do not grant", async () => {
+    await expect(
+      authRepo().can(user("user-1", ["viewer"]), "notes:write", note),
+    ).resolves.toBe(false);
+    await expect(
+      authRepo().can(user("user-1", []), "notes:read", note),
+    ).resolves.toBe(false);
+  });
+
+  it("grants each of the caller's roles", async () => {
+    await expect(
+      authRepo().can(user("user-1", ["viewer", "editor"]), "notes:write", note),
+    ).resolves.toBe(true);
+  });
+
+  it("grants a client by its roles", async () => {
+    await expect(
+      authRepo().can(
+        { kind: "client", id: "billing", roles: ["viewer"] },
+        "notes:read",
+        note,
+      ),
+    ).resolves.toBe(true);
+  });
+
+  it("lets only the owner delete a note", async () => {
+    await expect(
+      authRepo().can(user("owner", []), "notes:delete", note),
+    ).resolves.toBe(true);
+    await expect(
+      authRepo().can(user("user-1", ["editor"]), "notes:delete", note),
+    ).resolves.toBe(false);
+  });
+
+  it("checks a resource without an id", async () => {
+    await expect(
+      authRepo().can(user("owner", []), "notes:delete", {
+        type: "Note",
+        owner: note.owner,
+      }),
+    ).resolves.toBe(true);
   });
 });
