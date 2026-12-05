@@ -2,22 +2,22 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { errors } from "jose";
 import { beforeAll, describe, expect, it } from "vitest";
-import { createAuthRepo } from "../../../src/data/auth/repo.js";
-import { createJwksClient } from "../../../src/data/sources/jwks/client.js";
+import { createAuthRepo } from "../../../src/data/auth/auth-repo.js";
+import { createJwksSource } from "../../../src/data/sources/jwks/jwks-source.js";
 import {
-  createTestIssuer,
+  createTestIssuerSource,
   type TestIssuer,
-} from "../../../src/data/sources/jwks/test-issuer.js";
+} from "../../../src/data/sources/jwks/test-issuer-source.js";
 
 let issuer: TestIssuer;
 
 beforeAll(async () => {
-  issuer = await createTestIssuer();
+  issuer = await createTestIssuerSource();
 });
 
 function authRepo() {
   return createAuthRepo({
-    jwks: createJwksClient({
+    jwks: createJwksSource({
       keys: issuer.keys,
       issuer: issuer.issuer,
       audience: issuer.audience,
@@ -58,7 +58,7 @@ describe("AuthRepo.findPrincipal", () => {
     });
   });
 
-  it("returns undefined for a token the JWKS client rejects", async () => {
+  it("returns undefined for a token the JWKS source rejects", async () => {
     const expired = await issuer.signAccessToken(
       {},
       { expirationTime: Math.floor(Date.now() / 1000) - 60 },
@@ -80,7 +80,7 @@ describe("AuthRepo.findPrincipal", () => {
     );
     const { port } = server.address() as AddressInfo;
     const repo = createAuthRepo({
-      jwks: createJwksClient({
+      jwks: createJwksSource({
         jwksUrl: `http://127.0.0.1:${String(port)}/.well-known/jwks.json`,
         issuer: issuer.issuer,
         audience: issuer.audience,

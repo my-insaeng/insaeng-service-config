@@ -11,7 +11,7 @@ export interface AssertCanDeps<Action extends string, Resource> {
   authRepo: Pick<AuthRepo<Action, Resource>, "can">;
 }
 
-export function assertCan<Action extends string, Resource>({
+export function assertCanUseCase<Action extends string, Resource>({
   authRepo,
 }: AssertCanDeps<Action, Resource>): AssertCan<Action, Resource> {
   return async (principal, action, resource) => {

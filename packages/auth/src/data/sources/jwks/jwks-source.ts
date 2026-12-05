@@ -16,12 +16,12 @@ export interface AccessTokenClaims {
 
 export type JwksKeys = { jwksUrl: string | URL } | { keys: JWTVerifyGetKey };
 
-export type JwksClientOptions = JwksKeys & {
+export type JwksSourceOptions = JwksKeys & {
   issuer: string;
   audience: string;
 };
 
-export interface JwksClient {
+export interface JwksSource {
   verify(accessToken: string): Promise<AccessTokenClaims>;
 }
 
@@ -65,7 +65,7 @@ function toClaims(payload: JWTPayload): AccessTokenClaims {
   return claims;
 }
 
-export function createJwksClient(options: JwksClientOptions): JwksClient {
+export function createJwksSource(options: JwksSourceOptions): JwksSource {
   const keys =
     "keys" in options
       ? options.keys

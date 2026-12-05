@@ -7,7 +7,7 @@ export interface VerifyAccessTokenDeps {
   authRepo: Pick<AuthRepo, "findPrincipal">;
 }
 
-export function verifyAccessToken({
+export function verifyAccessTokenUseCase({
   authRepo,
 }: VerifyAccessTokenDeps): VerifyAccessToken {
   return async (accessToken) => {

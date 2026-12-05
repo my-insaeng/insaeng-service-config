@@ -1,10 +1,13 @@
 import { errors } from "jose";
 import type { Principal } from "../../domain/auth/auth-entity.js";
 import type { AuthRepo } from "../../domain/auth/auth-repo.js";
-import type { AccessTokenClaims, JwksClient } from "../sources/jwks/client.js";
+import type {
+  AccessTokenClaims,
+  JwksSource,
+} from "../sources/jwks/jwks-source.js";
 
 export interface AuthRepoDeps {
-  jwks: JwksClient;
+  jwks: JwksSource;
 }
 
 const rejectedTokenErrors = [
