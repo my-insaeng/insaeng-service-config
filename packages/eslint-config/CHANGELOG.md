@@ -1,5 +1,13 @@
 # @insaeng/eslint-config
 
+## 0.5.0
+
+### Minor Changes
+
+- 66e11ba: The domain layer may import `@insaeng/auth/domain` but no other part of `@insaeng/auth`. When `boundaries()` gets a `rootDir`, files outside it count as external, so a workspace package is treated the same as an installed one.
+- f63adef: Add the `insaeng/mirrored-tests` rule for `tests/**` files: each `tests/<path>.test.ts` must mirror `src/<path>.ts` in its package (or `<path>.ts` when `<path>` starts with `scripts/`), and any other file under `tests/` must live in `tests/support/` or `tests/fixtures/`.
+- 0ca480e: Enforce the service naming conventions. `boundaries/no-unknown-files` now accepts only `src/domain/*/*-entity.ts`, `src/domain/*/*-repo.ts`, `src/domain/*/use-cases/*-use-case.ts`, `src/data/sources/*/*-source.ts`, `src/data/*/*-repo.ts`, and files under `src/app/` named `*-route.ts`, `*-schema.ts`, `*-middleware.ts`, `*-error-handler.ts`, `*-server.ts`, `*-runner.ts`, `*-config.ts` or `*-command.ts`. The new `insaeng/export-suffix` rule requires every exported function and constant in those files, except entities, to end with the matching suffix (`Source`, `Repo`, `UseCase`, `Route`, `Schema`, `Middleware`, `ErrorHandler`, `Server`, `Runner`, `Config` or `Command`); types, interfaces and classes are exempt.
+
 ## 0.4.0
 
 ### Minor Changes
