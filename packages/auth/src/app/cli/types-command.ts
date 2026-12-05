@@ -4,7 +4,7 @@ import { parseArgs } from "node:util";
 import type { AuthzSchema } from "../../domain/authz-types/authz-types-entity.js";
 import type { GenerateAuthzTypes } from "../../domain/authz-types/use-cases/generate-authz-types-use-case.js";
 
-export interface InsaengAuthDeps {
+export interface TypesCommandDeps {
   readAuthzSchema(dir: string): AuthzSchema;
   generateAuthzTypes: GenerateAuthzTypes;
   cwd: string;
@@ -34,7 +34,7 @@ function parse(argv: string[]) {
   }
 }
 
-export function insaengAuth(argv: string[], deps: InsaengAuthDeps): number {
+export function typesCommand(argv: string[], deps: TypesCommandDeps): number {
   const options = parse(argv);
   if (options === undefined) {
     deps.error(usage);
