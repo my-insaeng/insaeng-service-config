@@ -100,14 +100,15 @@ describe("no-restricted-imports in the domain", () => {
   });
 
   it("allows the @insaeng/auth domain entry point", () => {
-    expect(ruleIds("src/domain/user/use-cases/identify-caller.ts")).toEqual([]);
+    expect(
+      ruleIds("src/domain/user/use-cases/identify-caller-use-case.ts"),
+    ).toEqual([]);
   });
 
   it("rejects the rest of @insaeng/auth", () => {
-    expect(ruleIds("src/domain/user/use-cases/verify-caller.ts")).toEqual([
-      "no-restricted-imports",
-      "no-restricted-imports",
-    ]);
+    expect(
+      ruleIds("src/domain/user/use-cases/verify-caller-use-case.ts"),
+    ).toEqual(["no-restricted-imports", "no-restricted-imports"]);
   });
 });
 
