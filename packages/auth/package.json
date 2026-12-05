@@ -8,6 +8,9 @@
     "directory": "packages/auth"
   },
   "type": "module",
+  "bin": {
+    "insaeng-auth": "./dist/main.js"
+  },
   "exports": {
     ".": "./src/dependencies.ts",
     "./client": "./src/data/sources/oauth/oauth-source.ts",
@@ -41,7 +44,7 @@
     "src"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && chmod +x dist/main.js",
     "typecheck": "tsc"
   },
   "dependencies": {
@@ -51,6 +54,7 @@
   "devDependencies": {
     "@insaeng/tsconfig": "workspace:*",
     "@types/node": "24.19.4",
+    "prettier": "3.10.1",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   }
