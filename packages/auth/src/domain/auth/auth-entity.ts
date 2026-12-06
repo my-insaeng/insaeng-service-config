@@ -30,3 +30,18 @@ export class Forbidden<Action extends string = string> extends Error {
     this.action = action;
   }
 }
+
+export class TokenRequestError extends Error {
+  override readonly name = "TokenRequestError";
+  readonly status: number;
+  readonly error: string | undefined;
+
+  constructor(status: number, error: string | undefined) {
+    super(
+      `Token request failed with status ${String(status)}` +
+        (error === undefined ? "" : `: ${error}`),
+    );
+    this.status = status;
+    this.error = error;
+  }
+}

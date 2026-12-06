@@ -38,6 +38,8 @@ function run(
 const error = "export class TokenRequestError extends Error {}";
 const exception =
   "export class NotFoundException extends errors.HTTPException {}";
+const reexport =
+  'import { TokenRequestError } from "./e.js";\nexport { TokenRequestError };';
 
 run(
   "insaeng/export-suffix",
@@ -48,7 +50,8 @@ run(
       "export interface DbSourceOptions {}\nexport type DbRow = {};\nexport function createDbSource() {}\nconst closeDbSource = () => undefined;\nexport { closeDbSource };",
     ],
     ["src/data/sources/db/db-source.ts", "export class PostgresDbSource {}"],
-    ["src/data/sources/oauth/oauth-source.ts", error],
+    ["src/data/sources/oauth/oauth-source.ts", reexport],
+    ["src/domain/auth/auth-entity.ts", error],
     ["src/data/auth/auth-repo.ts", "export class JwksCedarAuthRepo {}"],
     [
       "src/domain/note/use-cases/find-note-use-case.ts",
@@ -58,7 +61,6 @@ run(
       "src/app/http/notes/notes-route.ts",
       "class NotesRoute {}\nexport { NotesRoute };",
     ],
-    ["src/app/http/problem-error-handler.ts", exception],
     ["src/domain/note/note-entity.ts", "export class Note {}"],
   ],
   [
@@ -83,6 +85,8 @@ run(
       1,
     ],
     ["src/app/cli/types-command.ts", "export class Types extends Base {}", 1],
+    ["src/data/sources/oauth/oauth-source.ts", error, 1],
+    ["src/app/http/problem-error-handler.ts", exception, 1],
   ],
 );
 
@@ -155,8 +159,7 @@ run(
       "src/data/sources/db/db-source.ts",
       "export class PostgresDbSource implements DbSource {}",
     ],
-    ["src/data/sources/oauth/oauth-source.ts", error],
-    ["src/app/http/notes/notes-route.ts", exception],
+    ["src/data/sources/oauth/oauth-source.ts", reexport],
     [
       "src/app/cli/types-command.ts",
       "class TypesCommand implements Command {}\nexport { TypesCommand };",
@@ -168,6 +171,8 @@ run(
   ],
   [
     ["src/data/note/note-repo.ts", "export class PostgresNoteRepo {}", 1],
+    ["src/data/sources/oauth/oauth-source.ts", error, 1],
+    ["src/app/http/notes/notes-route.ts", exception, 1],
     [
       "src/domain/note/use-cases/find-note-use-case.ts",
       "export class FindNoteUseCaseImpl {}",

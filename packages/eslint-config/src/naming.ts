@@ -112,15 +112,6 @@ function isFunction(node: { type: string; init?: { type: string } | null }) {
   );
 }
 
-function isErrorClass(node: ClassNode) {
-  const { superClass } = node;
-  const parent =
-    superClass?.type === "MemberExpression" ? superClass.property : superClass;
-  return (
-    parent?.type === "Identifier" && /(Error|Exception)$/.test(parent.name)
-  );
-}
-
 function implementsInterface(node: ClassNode) {
   return ((node as { implements?: unknown[] }).implements?.length ?? 0) > 0;
 }
@@ -168,7 +159,6 @@ export const exportSuffixRule = exportRule(
   ({ name, node }, kind) => {
     if (isClass(node)) {
       return (
-        !isErrorClass(node) &&
         !name.endsWith(classSuffixes[kind]) && { suffix: classSuffixes[kind] }
       );
     }
@@ -191,8 +181,7 @@ export const classImplementsRule = exportRule(
   "Require exported classes in files whose kind is a class to implement an interface",
   "{{name}} is exported from a -{{kind}} file; add an implements clause naming its interface.",
   classOnlyKindOf,
-  ({ node }) =>
-    isClass(node) && !isErrorClass(node) && !implementsInterface(node) && {},
+  ({ node }) => isClass(node) && !implementsInterface(node) && {},
 );
 
 function isTypeOnly(node: object) {

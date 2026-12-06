@@ -81,7 +81,7 @@ How the outside world reaches the service. Folders are free, one per adapter suc
 | `app/**/<name>-middleware.ts`                       | `…Middleware` functions                                          |
 | `app/**/<name>-error-handler.ts`                    | `…ErrorHandler` functions                                        |
 
-Exported functions, constants and classes take the suffix, with `UseCaseImpl` for use case classes, and functions may start with `create`. Entity exports are exempt, and so are interfaces and type aliases, such as a use case's input and output types. Error classes, which extend a class ending in `Error` or `Exception`, are exempt too: code throws them rather than receiving them through a constructor, so they need no interface and keep a name that says what failed.
+Exported functions, constants and classes take the suffix, with `UseCaseImpl` for use case classes, and functions may start with `create`. Entity exports are exempt, and so are interfaces and type aliases, such as a use case's input and output types. Error classes are entity exports, so they live in `<feature>-entity.ts`.
 
 ## A request
 
