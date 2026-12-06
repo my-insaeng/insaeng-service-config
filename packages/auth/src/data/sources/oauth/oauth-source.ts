@@ -1,4 +1,7 @@
 import { importJWK, SignJWT, type JWK } from "jose";
+import { TokenRequestError } from "../../../domain/auth/auth-entity.js";
+
+export { TokenRequestError };
 
 export interface OauthSourceOptions {
   tokenEndpoint: string | URL;
@@ -10,21 +13,6 @@ export interface OauthSourceOptions {
 
 export interface OauthSource {
   getToken(): Promise<string>;
-}
-
-export class TokenRequestError extends Error {
-  readonly status: number;
-  readonly error: string | undefined;
-
-  constructor(status: number, error: string | undefined) {
-    super(
-      `Token request failed with status ${String(status)}` +
-        (error === undefined ? "" : `: ${error}`),
-    );
-    this.name = "TokenRequestError";
-    this.status = status;
-    this.error = error;
-  }
 }
 
 const ASSERTION_TYPE = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer";

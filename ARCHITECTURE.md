@@ -81,7 +81,7 @@ How the outside world reaches the service. Folders are free, one per adapter suc
 | `app/**/<name>-middleware.ts`                       | `…Middleware` functions                                          |
 | `app/**/<name>-error-handler.ts`                    | `…ErrorHandler` functions                                        |
 
-Exported functions and constants take the suffix and may start with `create`. Entity exports and supporting types are exempt. The lint checks only functions and constants for now; the checks on classes arrive in #67.
+Exported functions, constants and classes take the suffix, with `UseCaseImpl` for use case classes, and functions may start with `create`. Entity exports are exempt, and so are interfaces and type aliases, such as a use case's input and output types. Error classes are entity exports, so they live in `<feature>-entity.ts`.
 
 ## A request
 
