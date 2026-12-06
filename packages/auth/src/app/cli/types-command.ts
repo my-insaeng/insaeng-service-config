@@ -1,15 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import type { AuthzSchema } from "../../domain/authz-types/authz-types-entity.js";
-import type { GenerateAuthzTypes } from "../../domain/authz-types/use-cases/generate-authz-types-use-case.js";
+import type { GenerateAuthzTypesUseCase } from "../../domain/authz-types/use-cases/generate-authz-types-use-case.js";
 
-export interface TypesCommandDeps {
-  readAuthzSchema(dir: string): AuthzSchema;
-  generateAuthzTypes: GenerateAuthzTypes;
-  cwd: string;
-  log(message: string): void;
-  error(message: string): void;
+export interface Command {
+  run(argv: string[]): number;
 }
 
 const usage =
@@ -34,29 +29,46 @@ function parse(argv: string[]) {
   }
 }
 
-export function typesCommand(argv: string[], deps: TypesCommandDeps): number {
-  const options = parse(argv);
-  if (options === undefined) {
-    deps.error(usage);
-    return 2;
+export class TypesCommand implements Command {
+  private readonly generateAuthzTypes: GenerateAuthzTypesUseCase;
+  private readonly cwd: string;
+  private readonly log: (message: string) => void;
+  private readonly error: (message: string) => void;
+
+  constructor(options: {
+    generateAuthzTypes: GenerateAuthzTypesUseCase;
+    cwd: string;
+    log: (message: string) => void;
+    error: (message: string) => void;
+  }) {
+    this.generateAuthzTypes = options.generateAuthzTypes;
+    this.cwd = options.cwd;
+    this.log = options.log;
+    this.error = options.error;
   }
-  const { dir, out, check } = options;
-  const path = resolve(deps.cwd, out);
-  const text = deps.generateAuthzTypes(
-    deps.readAuthzSchema(resolve(deps.cwd, dir)),
-  );
-  if (check) {
-    if (!existsSync(path) || readFileSync(path, "utf8") !== text) {
-      deps.error(
-        `${out} is stale; run insaeng-auth types to regenerate it from ${dir}/schema.cedarschema.`,
-      );
-      return 1;
+
+  run(argv: string[]): number {
+    const options = parse(argv);
+    if (options === undefined) {
+      this.error(usage);
+      return 2;
     }
-    deps.log(`${out} is up to date.`);
+    const { dir, out, check } = options;
+    const path = resolve(this.cwd, out);
+    const text = this.generateAuthzTypes.execute(resolve(this.cwd, dir));
+    if (check) {
+      if (!existsSync(path) || readFileSync(path, "utf8") !== text) {
+        this.error(
+          `${out} is stale; run insaeng-auth types to regenerate it from ${dir}/schema.cedarschema.`,
+        );
+        return 1;
+      }
+      this.log(`${out} is up to date.`);
+      return 0;
+    }
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, text);
+    this.log(`Wrote ${out}.`);
     return 0;
   }
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, text);
-  deps.log(`Wrote ${out}.`);
-  return 0;
 }

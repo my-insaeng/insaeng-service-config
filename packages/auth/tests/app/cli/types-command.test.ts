@@ -2,10 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  typesCommand,
-  type TypesCommandDeps,
-} from "../../../src/app/cli/types-command.js";
+import { TypesCommand } from "../../../src/app/cli/types-command.js";
 
 const tempDirs: string[] = [];
 
@@ -18,58 +15,59 @@ afterEach(() => {
 function setup() {
   const cwd = mkdtempSync(join(tmpdir(), "insaeng-auth-cli-"));
   tempDirs.push(cwd);
-  const deps = {
-    readAuthzSchema: vi.fn(() => ({ namespaces: [] })),
-    generateAuthzTypes: vi.fn(() => "export type Action = never;\n"),
+  const execute = vi.fn(() => "export type Action = never;\n");
+  const error = vi.fn();
+  const command = new TypesCommand({
+    generateAuthzTypes: { execute },
     cwd,
     log: vi.fn(),
-    error: vi.fn(),
-  } satisfies TypesCommandDeps;
+    error,
+  });
   const defaultOut = join(cwd, "src/domain/authz/authz-entity.ts");
-  return { cwd, deps, defaultOut };
+  return { cwd, command, execute, error, defaultOut };
 }
 
-describe("typesCommand", () => {
+describe("TypesCommand", () => {
   it("writes the generated types from the authz folder by default", () => {
-    const { cwd, deps, defaultOut } = setup();
+    const { cwd, command, execute, defaultOut } = setup();
 
-    expect(typesCommand(["types"], deps)).toBe(0);
-    expect(deps.readAuthzSchema).toHaveBeenCalledWith(join(cwd, "authz"));
+    expect(command.run(["types"])).toBe(0);
+    expect(execute).toHaveBeenCalledWith(join(cwd, "authz"));
     expect(readFileSync(defaultOut, "utf8")).toBe(
       "export type Action = never;\n",
     );
   });
 
   it("honours --dir and --out", () => {
-    const { cwd, deps } = setup();
+    const { cwd, command, execute } = setup();
 
-    expect(
-      typesCommand(["types", "--dir", "cedar", "--out", "authz.ts"], deps),
-    ).toBe(0);
-    expect(deps.readAuthzSchema).toHaveBeenCalledWith(join(cwd, "cedar"));
+    expect(command.run(["types", "--dir", "cedar", "--out", "authz.ts"])).toBe(
+      0,
+    );
+    expect(execute).toHaveBeenCalledWith(join(cwd, "cedar"));
     expect(readFileSync(join(cwd, "authz.ts"), "utf8")).toBe(
       "export type Action = never;\n",
     );
   });
 
   it("passes --check when the file is up to date", () => {
-    const { deps } = setup();
-    typesCommand(["types"], deps);
+    const { command, error } = setup();
+    command.run(["types"]);
 
-    expect(typesCommand(["types", "--check"], deps)).toBe(0);
-    expect(deps.error).not.toHaveBeenCalled();
+    expect(command.run(["types", "--check"])).toBe(0);
+    expect(error).not.toHaveBeenCalled();
   });
 
   it("fails --check naming the file when it is stale or missing", () => {
-    const { deps, defaultOut } = setup();
+    const { command, error, defaultOut } = setup();
 
-    expect(typesCommand(["types", "--check"], deps)).toBe(1);
-    typesCommand(["types"], deps);
+    expect(command.run(["types", "--check"])).toBe(1);
+    command.run(["types"]);
     writeFileSync(defaultOut, "export type Action = string;\n");
 
-    expect(typesCommand(["types", "--check"], deps)).toBe(1);
-    expect(deps.error).toHaveBeenCalledTimes(2);
-    expect(deps.error).toHaveBeenLastCalledWith(
+    expect(command.run(["types", "--check"])).toBe(1);
+    expect(error).toHaveBeenCalledTimes(2);
+    expect(error).toHaveBeenLastCalledWith(
       expect.stringMatching(/^src\/domain\/authz\/authz-entity\.ts is stale/),
     );
     expect(readFileSync(defaultOut, "utf8")).toBe(
@@ -78,11 +76,11 @@ describe("typesCommand", () => {
   });
 
   it("prints usage for an unknown command or option", () => {
-    const { deps } = setup();
+    const { command, error } = setup();
 
-    expect(typesCommand([], deps)).toBe(2);
-    expect(typesCommand(["types", "--force"], deps)).toBe(2);
-    expect(deps.error).toHaveBeenCalledWith(
+    expect(command.run([])).toBe(2);
+    expect(command.run(["types", "--force"])).toBe(2);
+    expect(error).toHaveBeenCalledWith(
       expect.stringMatching(/^Usage: insaeng-auth types/),
     );
   });

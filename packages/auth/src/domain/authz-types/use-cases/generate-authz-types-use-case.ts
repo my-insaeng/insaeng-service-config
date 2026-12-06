@@ -1,10 +1,9 @@
-import type {
-  AuthzAttribute,
-  AuthzSchema,
-  AuthzType,
-} from "../authz-types-entity.js";
+import type { AuthzAttribute, AuthzType } from "../authz-types-entity.js";
+import type { AuthzTypesRepo } from "../authz-types-repo.js";
 
-export type GenerateAuthzTypes = (schema: AuthzSchema) => string;
+export interface GenerateAuthzTypesUseCase {
+  execute(dir: string): string;
+}
 
 const maxLineLength = 80;
 
@@ -60,26 +59,35 @@ function renderAction(actions: string[]): string {
   return `export type Action =\n${actions.map((action) => `  | ${JSON.stringify(action)}`).join("\n")};\n`;
 }
 
-export function generateAuthzTypesUseCase(schema: AuthzSchema): string {
-  const actions = [
-    ...new Set(schema.namespaces.flatMap(({ actions }) => actions)),
-  ].sort();
-  const entities = schema.namespaces
-    .flatMap(({ name: namespace, entityTypes }) =>
-      entityTypes.map(({ name, attributes }) => ({
-        name: [...namespace.split("::"), name].join(""),
-        attributes,
-      })),
-    )
-    .sort(byName)
-    .map(({ name, attributes }) =>
-      attributes.length === 0
-        ? `export type ${name} = Record<string, never>;\n`
-        : `export interface ${name} {\n${renderAttributes(attributes, "")}}\n`,
-    );
-  return [
-    renderAction(actions),
-    "export interface EntityUid<Type extends string> {\n  type: Type;\n  id: string;\n}\n",
-    ...entities,
-  ].join("\n");
+export class GenerateAuthzTypesUseCaseImpl implements GenerateAuthzTypesUseCase {
+  private readonly authzTypesRepo: AuthzTypesRepo;
+
+  constructor(authzTypesRepo: AuthzTypesRepo) {
+    this.authzTypesRepo = authzTypesRepo;
+  }
+
+  execute(dir: string): string {
+    const schema = this.authzTypesRepo.readSchema(dir);
+    const actions = [
+      ...new Set(schema.namespaces.flatMap(({ actions }) => actions)),
+    ].sort();
+    const entities = schema.namespaces
+      .flatMap(({ name: namespace, entityTypes }) =>
+        entityTypes.map(({ name, attributes }) => ({
+          name: [...namespace.split("::"), name].join(""),
+          attributes,
+        })),
+      )
+      .sort(byName)
+      .map(({ name, attributes }) =>
+        attributes.length === 0
+          ? `export type ${name} = Record<string, never>;\n`
+          : `export interface ${name} {\n${renderAttributes(attributes, "")}}\n`,
+      );
+    return [
+      renderAction(actions),
+      "export interface EntityUid<Type extends string> {\n  type: Type;\n  id: string;\n}\n",
+      ...entities,
+    ].join("\n");
+  }
 }
