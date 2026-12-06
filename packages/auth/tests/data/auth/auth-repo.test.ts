@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { errors } from "jose";
 import { beforeAll, describe, expect, it } from "vitest";
-import { createAuthRepo } from "../../../src/data/auth/auth-repo.js";
+import { JwksCedarAuthRepo } from "../../../src/data/auth/auth-repo.js";
 import {
   WasmCedarSource,
   type CedarSource,
@@ -25,7 +25,7 @@ beforeAll(async () => {
 });
 
 function authRepo() {
-  return createAuthRepo({
+  return new JwksCedarAuthRepo({
     jwks: new JoseJwksSource({
       keys: issuer.keys,
       issuer: issuer.issuer,
@@ -89,7 +89,7 @@ describe("AuthRepo.findPrincipal", () => {
       server.listen(0, "127.0.0.1", resolve),
     );
     const { port } = server.address() as AddressInfo;
-    const repo = createAuthRepo({
+    const repo = new JwksCedarAuthRepo({
       jwks: new JoseJwksSource({
         jwksUrl: `http://127.0.0.1:${String(port)}/.well-known/jwks.json`,
         issuer: issuer.issuer,

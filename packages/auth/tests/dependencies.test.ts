@@ -31,7 +31,7 @@ describe("createAuth", () => {
 
   it("checks a verified caller against the service's policies", async () => {
     const { verifyAccessToken, assertCan } = auth();
-    const principal = await verifyAccessToken(
+    const principal = await verifyAccessToken.execute(
       await issuer.signAccessToken({
         sub: "user-1",
         roles: ["viewer"],

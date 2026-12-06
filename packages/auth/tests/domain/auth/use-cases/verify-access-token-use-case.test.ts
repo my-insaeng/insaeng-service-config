@@ -4,7 +4,7 @@ import {
   type AuthRepo,
   type Principal,
 } from "../../../../src/domain/auth/auth-entity.js";
-import { verifyAccessTokenUseCase } from "../../../../src/domain/auth/use-cases/verify-access-token-use-case.js";
+import { VerifyAccessTokenUseCaseImpl } from "../../../../src/domain/auth/use-cases/verify-access-token-use-case.js";
 
 const principal: Principal = { kind: "user", id: "user-1", roles: ["member"] };
 
@@ -15,19 +15,19 @@ function authRepo(found: Principal | undefined) {
   return { findPrincipal };
 }
 
-describe("verifyAccessTokenUseCase", () => {
+describe("VerifyAccessTokenUseCaseImpl", () => {
   it("returns the principal the auth repo finds for the token", async () => {
     const repo = authRepo(principal);
 
     await expect(
-      verifyAccessTokenUseCase({ authRepo: repo })("token-1"),
+      new VerifyAccessTokenUseCaseImpl(repo).execute("token-1"),
     ).resolves.toEqual(principal);
     expect(repo.findPrincipal).toHaveBeenCalledExactlyOnceWith("token-1");
   });
 
   it("throws Unauthenticated when the auth repo finds no principal", async () => {
     await expect(
-      verifyAccessTokenUseCase({ authRepo: authRepo(undefined) })("token-1"),
+      new VerifyAccessTokenUseCaseImpl(authRepo(undefined)).execute("token-1"),
     ).rejects.toBeInstanceOf(Unauthenticated);
   });
 
@@ -35,7 +35,7 @@ describe("verifyAccessTokenUseCase", () => {
     const repo = authRepo(principal);
 
     await expect(
-      verifyAccessTokenUseCase({ authRepo: repo })("  "),
+      new VerifyAccessTokenUseCaseImpl(repo).execute("  "),
     ).rejects.toBeInstanceOf(Unauthenticated);
     expect(repo.findPrincipal).not.toHaveBeenCalled();
   });
