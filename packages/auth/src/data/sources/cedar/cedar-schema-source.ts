@@ -12,6 +12,10 @@ import type {
   AuthzType,
 } from "../../../domain/authz-types/authz-types-entity.js";
 
+export interface CedarSchemaSource {
+  read(dir: string): AuthzSchema;
+}
+
 const primitives: Partial<Record<string, AuthzType>> = {
   String: { kind: "string" },
   Long: { kind: "long" },
@@ -63,30 +67,34 @@ function toAttributes(
   }));
 }
 
-export function readCedarSchemaSource(dir: string): AuthzSchema {
-  const answer = schemaToJsonWithResolvedTypes(
-    readFileSync(join(dir, "schema.cedarschema"), "utf8"),
-  );
-  if (answer.type === "failure") {
-    throw new Error(
-      `Invalid Cedar schema in ${dir}:\n${answer.errors.map((error) => `- ${error.message}`).join("\n")}`,
+export class WasmCedarSchemaSource implements CedarSchemaSource {
+  read(dir: string): AuthzSchema {
+    const answer = schemaToJsonWithResolvedTypes(
+      readFileSync(join(dir, "schema.cedarschema"), "utf8"),
     );
+    if (answer.type === "failure") {
+      throw new Error(
+        `Invalid Cedar schema in ${dir}:\n${answer.errors.map((error) => `- ${error.message}`).join("\n")}`,
+      );
+    }
+    const { json } = answer;
+    return {
+      namespaces: Object.entries(json).map(([name, namespace]) => ({
+        name,
+        actions: Object.keys(namespace.actions),
+        entityTypes: Object.entries(namespace.entityTypes).map(
+          ([entityName, entityType]) => {
+            const shape =
+              "shape" in entityType
+                ? toType(json, entityType.shape)
+                : undefined;
+            return {
+              name: entityName,
+              attributes: shape?.kind === "record" ? shape.attributes : [],
+            };
+          },
+        ),
+      })),
+    };
   }
-  const { json } = answer;
-  return {
-    namespaces: Object.entries(json).map(([name, namespace]) => ({
-      name,
-      actions: Object.keys(namespace.actions),
-      entityTypes: Object.entries(namespace.entityTypes).map(
-        ([entityName, entityType]) => {
-          const shape =
-            "shape" in entityType ? toType(json, entityType.shape) : undefined;
-          return {
-            name: entityName,
-            attributes: shape?.kind === "record" ? shape.attributes : [],
-          };
-        },
-      ),
-    })),
-  };
 }
