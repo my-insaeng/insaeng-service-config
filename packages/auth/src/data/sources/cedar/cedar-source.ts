@@ -64,53 +64,61 @@ function readPolicies(policiesDir: string) {
   return { policies, errors };
 }
 
-export function createCedarSource({ dir }: CedarSourceOptions): CedarSource {
-  const schema = readFileSync(join(dir, "schema.cedarschema"), "utf8");
-  const { policies, errors } = readPolicies(join(dir, "policies"));
-  if (errors.length > 0) {
-    fail(dir, errors);
-  }
+export class WasmCedarSource implements CedarSource {
+  private readonly id: string;
 
-  const validation = validate({
-    schema,
-    policies: { staticPolicies: policies },
-  });
-  const validationErrors =
-    validation.type === "failure"
-      ? validation.errors
-      : validation.validationErrors.map(({ error }) => error);
-  if (validationErrors.length > 0) {
-    fail(dir, messages(validationErrors));
-  }
-
-  const id = randomUUID();
-  for (const parsed of [
-    preparseSchema(id, schema),
-    preparsePolicySet(id, { staticPolicies: policies }),
-  ]) {
-    if (parsed.type === "failure") {
-      fail(dir, messages(parsed.errors));
+  constructor({ dir }: CedarSourceOptions) {
+    const schema = readFileSync(join(dir, "schema.cedarschema"), "utf8");
+    const { policies, errors } = readPolicies(join(dir, "policies"));
+    if (errors.length > 0) {
+      fail(dir, errors);
     }
+
+    const validation = validate({
+      schema,
+      policies: { staticPolicies: policies },
+    });
+    const validationErrors =
+      validation.type === "failure"
+        ? validation.errors
+        : validation.validationErrors.map(({ error }) => error);
+    if (validationErrors.length > 0) {
+      fail(dir, messages(validationErrors));
+    }
+
+    const id = randomUUID();
+    for (const parsed of [
+      preparseSchema(id, schema),
+      preparsePolicySet(id, { staticPolicies: policies }),
+    ]) {
+      if (parsed.type === "failure") {
+        fail(dir, messages(parsed.errors));
+      }
+    }
+    this.id = id;
   }
 
-  return {
-    isAuthorized({ principal, action, resource, entities }) {
-      const answer = statefulIsAuthorized({
-        principal,
-        action,
-        resource,
-        context: {},
-        entities,
-        preparsedSchemaName: id,
-        preparsedPolicySetId: id,
-        validateRequest: true,
-      });
-      if (answer.type === "failure") {
-        throw new Error(
-          `Cedar authorization failed:\n${messages(answer.errors, "- ").join("\n")}`,
-        );
-      }
-      return answer.response.decision === "allow";
-    },
-  };
+  isAuthorized({
+    principal,
+    action,
+    resource,
+    entities,
+  }: CedarRequest): boolean {
+    const answer = statefulIsAuthorized({
+      principal,
+      action,
+      resource,
+      context: {},
+      entities,
+      preparsedSchemaName: this.id,
+      preparsedPolicySetId: this.id,
+      validateRequest: true,
+    });
+    if (answer.type === "failure") {
+      throw new Error(
+        `Cedar authorization failed:\n${messages(answer.errors, "- ").join("\n")}`,
+      );
+    }
+    return answer.response.decision === "allow";
+  }
 }

@@ -3,8 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  createCedarSource,
+  WasmCedarSource,
   type CedarRequest,
+  type CedarSource,
 } from "../../../../src/data/sources/cedar/cedar-source.js";
 
 const fixtureDir = join(import.meta.dirname, "../../../fixtures/authz");
@@ -50,21 +51,21 @@ function readRequest(roles: string[]): CedarRequest {
   };
 }
 
-describe("createCedarSource", () => {
+describe("WasmCedarSource", () => {
   it("allows a request a policy permits", () => {
-    const cedar = createCedarSource({ dir: fixtureDir });
+    const cedar: CedarSource = new WasmCedarSource({ dir: fixtureDir });
 
     expect(cedar.isAuthorized(readRequest(["viewer"]))).toBe(true);
   });
 
   it("denies a request no policy permits", () => {
-    const cedar = createCedarSource({ dir: fixtureDir });
+    const cedar: CedarSource = new WasmCedarSource({ dir: fixtureDir });
 
     expect(cedar.isAuthorized(readRequest([]))).toBe(false);
   });
 
   it("loads every policy file in the policies folder", () => {
-    const cedar = createCedarSource({
+    const cedar: CedarSource = new WasmCedarSource({
       dir: authzDirWith({
         "guests.cedar":
           'permit (principal in Role::"guest", action == Action::"notes:read", resource);',
@@ -82,7 +83,7 @@ describe("createCedarSource", () => {
       ].join("\n"),
     });
 
-    expect(() => createCedarSource({ dir })).toThrow(
+    expect(() => new WasmCedarSource({ dir })).toThrow(
       /invalid\.cedar#0.*notes:share[\s\S]*invalid\.cedar#1.*title/,
     );
   });
@@ -90,11 +91,11 @@ describe("createCedarSource", () => {
   it("throws with the file name when a policy does not parse", () => {
     const dir = authzDirWith({ "broken.cedar": "permit (principal" });
 
-    expect(() => createCedarSource({ dir })).toThrow(/broken\.cedar: /);
+    expect(() => new WasmCedarSource({ dir })).toThrow(/broken\.cedar: /);
   });
 
   it("throws when a request does not match the schema", () => {
-    const cedar = createCedarSource({ dir: fixtureDir });
+    const cedar: CedarSource = new WasmCedarSource({ dir: fixtureDir });
     const request = readRequest([]);
 
     expect(() =>

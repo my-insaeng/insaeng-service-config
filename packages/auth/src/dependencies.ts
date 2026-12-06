@@ -1,5 +1,5 @@
 import { createAuthRepo, type AuthResource } from "./data/auth/auth-repo.js";
-import { createCedarSource } from "./data/sources/cedar/cedar-source.js";
+import { WasmCedarSource } from "./data/sources/cedar/cedar-source.js";
 import {
   JoseJwksSource,
   type JwksSourceOptions,
@@ -27,7 +27,7 @@ export interface Auth {
 
 export function createAuth({ authzDir, ...options }: AuthOptions): Auth {
   const jwks = new JoseJwksSource(options);
-  const cedar = createCedarSource({ dir: authzDir });
+  const cedar = new WasmCedarSource({ dir: authzDir });
   const authRepo = createAuthRepo({ jwks, cedar });
   return {
     authRepo,

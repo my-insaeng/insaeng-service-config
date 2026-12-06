@@ -4,7 +4,10 @@ import { join } from "node:path";
 import { errors } from "jose";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createAuthRepo } from "../../../src/data/auth/auth-repo.js";
-import { createCedarSource } from "../../../src/data/sources/cedar/cedar-source.js";
+import {
+  WasmCedarSource,
+  type CedarSource,
+} from "../../../src/data/sources/cedar/cedar-source.js";
 import { JoseJwksSource } from "../../../src/data/sources/jwks/jwks-source.js";
 import {
   TestIssuerSource,
@@ -12,7 +15,7 @@ import {
 } from "../../../src/data/sources/jwks/test-issuer-source.js";
 import type { Principal } from "../../../src/domain/auth/auth-entity.js";
 
-const cedar = createCedarSource({
+const cedar: CedarSource = new WasmCedarSource({
   dir: join(import.meta.dirname, "../../fixtures/authz"),
 });
 let issuer: TestIssuer;

@@ -2,7 +2,10 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { readCedarSchemaSource } from "../../../../src/data/sources/cedar/cedar-schema-source.js";
+import {
+  WasmCedarSchemaSource,
+  type CedarSchemaSource,
+} from "../../../../src/data/sources/cedar/cedar-schema-source.js";
 
 const fixtureDir = join(import.meta.dirname, "../../../fixtures/authz");
 const tempDirs: string[] = [];
@@ -20,9 +23,11 @@ function authzDirWith(schema: string): string {
   return dir;
 }
 
-describe("readCedarSchemaSource", () => {
+const schemaSource: CedarSchemaSource = new WasmCedarSchemaSource();
+
+describe("WasmCedarSchemaSource", () => {
   it("reads entity types and action ids from the schema", () => {
-    const [namespace] = readCedarSchemaSource(fixtureDir).namespaces;
+    const [namespace] = schemaSource.read(fixtureDir).namespaces;
 
     expect(namespace?.name).toBe("");
     expect(namespace?.actions.sort()).toEqual([
@@ -55,9 +60,9 @@ describe("readCedarSchemaSource", () => {
       ].join("\n"),
     );
 
-    const docs = readCedarSchemaSource(dir).namespaces.find(
-      ({ name }) => name === "Docs",
-    );
+    const docs = schemaSource
+      .read(dir)
+      .namespaces.find(({ name }) => name === "Docs");
 
     expect(docs?.entityTypes).toEqual([
       {
@@ -92,7 +97,7 @@ describe("readCedarSchemaSource", () => {
   it("throws with the folder and errors when the schema does not parse", () => {
     const dir = authzDirWith("entity User {");
 
-    expect(() => readCedarSchemaSource(dir)).toThrow(
+    expect(() => schemaSource.read(dir)).toThrow(
       /Invalid Cedar schema in .*:\n- /,
     );
   });
