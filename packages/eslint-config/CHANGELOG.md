@@ -1,5 +1,20 @@
 # @insaeng/eslint-config
 
+## 0.6.0
+
+### Minor Changes
+
+- 0dfb0e3: Enforce classes against interfaces in the naming lint.
+
+  - Breaking: `insaeng/export-suffix` now also checks exported classes. A use case class ends with `UseCaseImpl`, and every other class ends with its file's suffix, such as `PostgresDbSource` or `NotesRoute`. Error classes get no exemption, so move them to an entity file.
+  - Breaking: the new `insaeng/class-exports` rule rejects exported functions, including function-valued constants, in `*-source.ts`, data `*-repo.ts`, `*-use-case.ts`, `*-route.ts`, `*-server.ts`, `*-runner.ts`, `*-config.ts` and `*-command.ts` files. Export a class implementing an interface instead.
+  - Breaking: the new `insaeng/class-implements` rule requires every class exported from those files to have an `implements` clause.
+  - Breaking: the new `insaeng/repo-interface-exports` rule lets `src/domain/*/*-repo.ts` export only types and interfaces.
+
+### Patch Changes
+
+- a391f98: Put every domain file, repo interfaces included, in the `domain` boundaries category, with repo interfaces also tagged `repo` only to keep app code from importing them. The allowed imports are unchanged.
+
 ## 0.5.0
 
 ### Minor Changes
