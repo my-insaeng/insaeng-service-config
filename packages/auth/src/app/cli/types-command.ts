@@ -1,15 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import type { AuthzSchema } from "../../domain/authz-types/authz-types-entity.js";
 import type { GenerateAuthzTypesUseCase } from "../../domain/authz-types/use-cases/generate-authz-types-use-case.js";
 
 export interface Command {
   run(argv: string[]): number;
-}
-
-export interface AuthzSchemaReader {
-  read(dir: string): AuthzSchema;
 }
 
 const usage =
@@ -35,20 +30,17 @@ function parse(argv: string[]) {
 }
 
 export class TypesCommand implements Command {
-  private readonly schemaReader: AuthzSchemaReader;
   private readonly generateAuthzTypes: GenerateAuthzTypesUseCase;
   private readonly cwd: string;
   private readonly log: (message: string) => void;
   private readonly error: (message: string) => void;
 
   constructor(options: {
-    schemaReader: AuthzSchemaReader;
     generateAuthzTypes: GenerateAuthzTypesUseCase;
     cwd: string;
     log: (message: string) => void;
     error: (message: string) => void;
   }) {
-    this.schemaReader = options.schemaReader;
     this.generateAuthzTypes = options.generateAuthzTypes;
     this.cwd = options.cwd;
     this.log = options.log;
@@ -63,9 +55,7 @@ export class TypesCommand implements Command {
     }
     const { dir, out, check } = options;
     const path = resolve(this.cwd, out);
-    const text = this.generateAuthzTypes.execute(
-      this.schemaReader.read(resolve(this.cwd, dir)),
-    );
+    const text = this.generateAuthzTypes.execute(resolve(this.cwd, dir));
     if (check) {
       if (!existsSync(path) || readFileSync(path, "utf8") !== text) {
         this.error(

@@ -1,6 +1,7 @@
 import { format } from "prettier";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { AuthzSchema } from "../../../../src/domain/authz-types/authz-types-entity.js";
+import type { AuthzTypesRepo } from "../../../../src/domain/authz-types/authz-types-repo.js";
 import { GenerateAuthzTypesUseCaseImpl } from "../../../../src/domain/authz-types/use-cases/generate-authz-types-use-case.js";
 
 const notes: AuthzSchema = {
@@ -70,9 +71,22 @@ const docs: AuthzSchema = {
   ],
 };
 
+function generate(schema: AuthzSchema): string {
+  const authzTypesRepo: AuthzTypesRepo = { readSchema: () => schema };
+  return new GenerateAuthzTypesUseCaseImpl(authzTypesRepo).execute("authz");
+}
+
 describe("GenerateAuthzTypesUseCaseImpl", () => {
+  it("reads the schema from the given authz folder", () => {
+    const readSchema = vi.fn(() => ({ namespaces: [] }));
+
+    new GenerateAuthzTypesUseCaseImpl({ readSchema }).execute("/srv/authz");
+
+    expect(readSchema).toHaveBeenCalledWith("/srv/authz");
+  });
+
   it("renders the action union and one type per entity", () => {
-    expect(new GenerateAuthzTypesUseCaseImpl().execute(notes)).toBe(
+    expect(generate(notes)).toBe(
       [
         'export type Action = "notes:delete" | "notes:read";',
         "",
@@ -92,7 +106,7 @@ describe("GenerateAuthzTypesUseCaseImpl", () => {
   });
 
   it("renders namespaces, optional, nested, set and extension attributes", () => {
-    const text = new GenerateAuthzTypesUseCaseImpl().execute(docs);
+    const text = generate(docs);
 
     expect(text).toContain(
       [
@@ -111,15 +125,15 @@ describe("GenerateAuthzTypesUseCaseImpl", () => {
 
   it("renders text that Prettier leaves unchanged", async () => {
     for (const schema of [notes, docs]) {
-      const text = new GenerateAuthzTypesUseCaseImpl().execute(schema);
+      const text = generate(schema);
 
       expect(await format(text, { parser: "typescript" })).toBe(text);
     }
   });
 
   it("renders never when the schema has no actions", () => {
-    expect(
-      new GenerateAuthzTypesUseCaseImpl().execute({ namespaces: [] }),
-    ).toMatch(/^export type Action = never;\n/);
+    expect(generate({ namespaces: [] })).toMatch(
+      /^export type Action = never;\n/,
+    );
   });
 });

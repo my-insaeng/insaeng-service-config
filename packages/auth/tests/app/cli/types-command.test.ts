@@ -15,39 +15,36 @@ afterEach(() => {
 function setup() {
   const cwd = mkdtempSync(join(tmpdir(), "insaeng-auth-cli-"));
   tempDirs.push(cwd);
-  const read = vi.fn(() => ({ namespaces: [] }));
+  const execute = vi.fn(() => "export type Action = never;\n");
   const error = vi.fn();
   const command = new TypesCommand({
-    schemaReader: { read },
-    generateAuthzTypes: {
-      execute: vi.fn(() => "export type Action = never;\n"),
-    },
+    generateAuthzTypes: { execute },
     cwd,
     log: vi.fn(),
     error,
   });
   const defaultOut = join(cwd, "src/domain/authz/authz-entity.ts");
-  return { cwd, command, read, error, defaultOut };
+  return { cwd, command, execute, error, defaultOut };
 }
 
 describe("TypesCommand", () => {
   it("writes the generated types from the authz folder by default", () => {
-    const { cwd, command, read, defaultOut } = setup();
+    const { cwd, command, execute, defaultOut } = setup();
 
     expect(command.run(["types"])).toBe(0);
-    expect(read).toHaveBeenCalledWith(join(cwd, "authz"));
+    expect(execute).toHaveBeenCalledWith(join(cwd, "authz"));
     expect(readFileSync(defaultOut, "utf8")).toBe(
       "export type Action = never;\n",
     );
   });
 
   it("honours --dir and --out", () => {
-    const { cwd, command, read } = setup();
+    const { cwd, command, execute } = setup();
 
     expect(command.run(["types", "--dir", "cedar", "--out", "authz.ts"])).toBe(
       0,
     );
-    expect(read).toHaveBeenCalledWith(join(cwd, "cedar"));
+    expect(execute).toHaveBeenCalledWith(join(cwd, "cedar"));
     expect(readFileSync(join(cwd, "authz.ts"), "utf8")).toBe(
       "export type Action = never;\n",
     );

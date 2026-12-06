@@ -1,11 +1,8 @@
-import type {
-  AuthzAttribute,
-  AuthzSchema,
-  AuthzType,
-} from "../authz-types-entity.js";
+import type { AuthzAttribute, AuthzType } from "../authz-types-entity.js";
+import type { AuthzTypesRepo } from "../authz-types-repo.js";
 
 export interface GenerateAuthzTypesUseCase {
-  execute(schema: AuthzSchema): string;
+  execute(dir: string): string;
 }
 
 const maxLineLength = 80;
@@ -63,7 +60,14 @@ function renderAction(actions: string[]): string {
 }
 
 export class GenerateAuthzTypesUseCaseImpl implements GenerateAuthzTypesUseCase {
-  execute(schema: AuthzSchema): string {
+  private readonly authzTypesRepo: AuthzTypesRepo;
+
+  constructor(authzTypesRepo: AuthzTypesRepo) {
+    this.authzTypesRepo = authzTypesRepo;
+  }
+
+  execute(dir: string): string {
+    const schema = this.authzTypesRepo.readSchema(dir);
     const actions = [
       ...new Set(schema.namespaces.flatMap(({ actions }) => actions)),
     ].sort();
