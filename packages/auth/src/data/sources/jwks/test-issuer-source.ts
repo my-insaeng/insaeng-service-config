@@ -4,6 +4,7 @@ import {
   exportJWK,
   generateKeyPair,
   SignJWT,
+  type CryptoKey,
   type JSONWebKeySet,
   type JWTVerifyGetKey,
 } from "jose";
@@ -32,34 +33,60 @@ export interface TestIssuer {
   ): Promise<string>;
 }
 
-export async function createTestIssuerSource({
-  issuer = "https://auth.insaeng.test",
-  audience = "insaeng-test-service",
-}: TestIssuerOptions = {}): Promise<TestIssuer> {
-  const { privateKey, publicKey } = await generateKeyPair("EdDSA", {
-    crv: "Ed25519",
-  });
-  const jwk = await exportJWK(publicKey);
-  const kid = await calculateJwkThumbprint(jwk);
-  const jwks: JSONWebKeySet = {
-    keys: [{ ...jwk, kid, alg: "EdDSA", use: "sig" }],
-  };
+export class TestIssuerSource implements TestIssuer {
+  readonly issuer: string;
+  readonly audience: string;
+  readonly jwks: JSONWebKeySet;
+  readonly keys: JWTVerifyGetKey;
+  private readonly kid: string;
+  private readonly privateKey: CryptoKey;
 
-  return {
-    issuer,
-    audience,
-    jwks,
-    keys: createLocalJWKSet(jwks),
-    async signAccessToken(claims, options = {}) {
-      const { sub = "test-user", roles = [], ...rest } = claims;
-      return new SignJWT({ roles, ...rest })
-        .setProtectedHeader({ alg: "EdDSA", typ: options.typ ?? "at+jwt", kid })
-        .setSubject(sub)
-        .setIssuer(options.issuer ?? issuer)
-        .setAudience(options.audience ?? audience)
-        .setIssuedAt()
-        .setExpirationTime(options.expirationTime ?? "5m")
-        .sign(privateKey);
-    },
-  };
+  private constructor(
+    issuer: string,
+    audience: string,
+    jwks: JSONWebKeySet,
+    kid: string,
+    privateKey: CryptoKey,
+  ) {
+    this.issuer = issuer;
+    this.audience = audience;
+    this.jwks = jwks;
+    this.keys = createLocalJWKSet(jwks);
+    this.kid = kid;
+    this.privateKey = privateKey;
+  }
+
+  static async create({
+    issuer = "https://auth.insaeng.test",
+    audience = "insaeng-test-service",
+  }: TestIssuerOptions = {}): Promise<TestIssuerSource> {
+    const { privateKey, publicKey } = await generateKeyPair("EdDSA", {
+      crv: "Ed25519",
+    });
+    const jwk = await exportJWK(publicKey);
+    const kid = await calculateJwkThumbprint(jwk);
+    const jwks: JSONWebKeySet = {
+      keys: [{ ...jwk, kid, alg: "EdDSA", use: "sig" }],
+    };
+    return new TestIssuerSource(issuer, audience, jwks, kid, privateKey);
+  }
+
+  async signAccessToken(
+    claims: Partial<AccessTokenClaims>,
+    options: SignTestTokenOptions = {},
+  ): Promise<string> {
+    const { sub = "test-user", roles = [], ...rest } = claims;
+    return new SignJWT({ roles, ...rest })
+      .setProtectedHeader({
+        alg: "EdDSA",
+        typ: options.typ ?? "at+jwt",
+        kid: this.kid,
+      })
+      .setSubject(sub)
+      .setIssuer(options.issuer ?? this.issuer)
+      .setAudience(options.audience ?? this.audience)
+      .setIssuedAt()
+      .setExpirationTime(options.expirationTime ?? "5m")
+      .sign(this.privateKey);
+  }
 }

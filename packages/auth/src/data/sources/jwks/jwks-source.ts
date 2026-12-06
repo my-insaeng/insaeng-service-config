@@ -65,21 +65,28 @@ function toClaims(payload: JWTPayload): AccessTokenClaims {
   return claims;
 }
 
-export function createJwksSource(options: JwksSourceOptions): JwksSource {
-  const keys =
-    "keys" in options
-      ? options.keys
-      : createRemoteJWKSet(new URL(options.jwksUrl));
-  return {
-    async verify(accessToken) {
-      const { payload } = await jwtVerify(accessToken, keys, {
-        typ: "at+jwt",
-        issuer: options.issuer,
-        audience: options.audience,
-        algorithms: ["EdDSA"],
-        requiredClaims: ["exp", "sub"],
-      });
-      return toClaims(payload);
-    },
-  };
+export class JoseJwksSource implements JwksSource {
+  private readonly keys: JWTVerifyGetKey;
+  private readonly issuer: string;
+  private readonly audience: string;
+
+  constructor(options: JwksSourceOptions) {
+    this.keys =
+      "keys" in options
+        ? options.keys
+        : createRemoteJWKSet(new URL(options.jwksUrl));
+    this.issuer = options.issuer;
+    this.audience = options.audience;
+  }
+
+  async verify(accessToken: string): Promise<AccessTokenClaims> {
+    const { payload } = await jwtVerify(accessToken, this.keys, {
+      typ: "at+jwt",
+      issuer: this.issuer,
+      audience: this.audience,
+      algorithms: ["EdDSA"],
+      requiredClaims: ["exp", "sub"],
+    });
+    return toClaims(payload);
+  }
 }
