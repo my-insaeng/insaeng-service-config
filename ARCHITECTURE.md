@@ -7,7 +7,7 @@ flowchart LR
   main["main.ts, dependencies.ts<br/>composition root"]
   app["app/<br/>config, HTTP server, routes"]
   data["data/<br/>data sources, repo adapters"]
-  domain["domain/&lt;feature&gt;/<br/>entity, repo port, use cases and their impls"]
+  domain["domain/&lt;feature&gt;/<br/>entity, repo port, use cases"]
   main --> app
   main --> data
   main --> domain
@@ -29,8 +29,7 @@ The domain holds what the service does, one folder per feature. Files carry the 
 
 - **`<feature>-entity.ts`**: the feature's types and the rules that apply to them, as types, constants, error classes and pure helpers.
 - **`<feature>-repo.ts`**: the port, an interface describing the data the feature needs, in domain terms, wherever it comes from, such as `NotesRepo`.
-- **`use-cases/<use-case>-use-case.ts`**: an operation the service offers, one use case per file. The file holds only the use case's interface and its input and output types, such as `CreateNoteUseCase { execute(input: CreateNoteInput): Promise<Note> }` in `use-cases/create-note-use-case.ts`.
-- **`use-cases/<use-case>-use-case-impl.ts`**: the class that implements that use case, such as `class CreateNoteUseCaseImpl implements CreateNoteUseCase` in `use-cases/create-note-use-case-impl.ts`. It orchestrates entities over the port, and its constructor takes interfaces only: the repo port, other use cases' interfaces and a `Clock`. Only the composition root imports an impl file; the rest of the domain, data and app depend on the use case interface.
+- **`use-cases/<use-case>-use-case.ts`**: an operation the service offers, one use case per file, such as `use-cases/create-note-use-case.ts`. The file exports the use case's interface with its input and output types, such as `CreateNoteUseCase { execute(input: CreateNoteInput): Promise<Note> }`, and the class that implements it, `class CreateNoteUseCaseImpl implements CreateNoteUseCase`. The class orchestrates entities over the port, and its constructor takes interfaces only: the repo port and other use cases' interfaces. Only the composition root constructs the class; the rest of the domain and app depend on the interface.
 
 Any other file in the domain is rejected by the lint rules, including files nested deeper inside `use-cases/`.
 
@@ -59,7 +58,7 @@ The app layer is how the outside world reaches the service. Its folders are free
 - **`http/<feature>/<feature>-route.ts`**: one per feature, such as `class NotesRoute implements HttpRoute` in `http/notes/notes-route.ts`. It maps HTTP requests to use cases and their results back to responses.
 - **`http/<feature>/<feature>-schema.ts`**: the request and response schemas for that feature's routes, such as `http/notes/notes-schema.ts`.
 
-It depends on the domain for use case interfaces and types, and never on `data/` or a use case impl. Routes receive the use cases they call, typed as their interfaces, rather than building them.
+It depends on the domain for use case interfaces and types, and never on `data/`. Routes receive the use cases they call, typed as their interfaces, rather than building them.
 
 ### Composition root: `src/main.ts` and `src/dependencies.ts`
 
@@ -68,7 +67,7 @@ The composition root is the only place that knows every layer. It is two files, 
 - **`dependencies.ts`**: builds the service's dependencies with `new`, in four groups in this order:
   1. External: config and the clients for outside systems.
   2. Data: the data sources, then the repo adapters that take them.
-  3. Domain: the use case impls, which take the repo adapters and other use cases.
+  3. Domain: the use cases, which take the repo adapters and other use cases.
   4. App: the routes, which take the use cases, then the HTTP server and runner.
 - **`main.ts`**: imports the dependencies, runs the migrations and starts the server.
 
@@ -80,22 +79,21 @@ Entities, schemas, middleware and error handlers stay functions and plain values
 
 File names end with their kind, and the values they export end with the matching suffix:
 
-| File                                                     | Exports                                                                  |
-| -------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `domain/<feature>/<feature>-entity.ts`                   | plain names, such as `Note`                                              |
-| `domain/<feature>/<feature>-repo.ts`                     | `…Repo` port interface, such as `NotesRepo`                              |
-| `domain/<feature>/use-cases/<use-case>-use-case.ts`      | `…UseCase` interface, such as `CreateNoteUseCase`                        |
-| `domain/<feature>/use-cases/<use-case>-use-case-impl.ts` | `…UseCaseImpl` class, such as `CreateNoteUseCaseImpl`                    |
-| `data/sources/<system>/<name>-source.ts`                 | `…Source` interface and class, such as `DbSource` and `PostgresDbSource` |
-| `data/<feature>/<feature>-repo.ts`                       | `…Repo` class, such as `PostgresNotesRepo`                               |
-| `app/**/<feature>-route.ts`                              | `…Route` class, such as `NotesRoute`                                     |
-| `app/**/<feature>-schema.ts`                             | `…Schema`, such as `notesSchema`                                         |
-| `app/**/<name>-middleware.ts`                            | `…Middleware`, such as `authMiddleware`                                  |
-| `app/**/<name>-error-handler.ts`                         | `…ErrorHandler`, such as `problemErrorHandler`                           |
-| `app/**/<name>-server.ts`                                | `…Server` class, such as `HonoHttpServer`                                |
-| `app/**/<name>-runner.ts`                                | `…Runner` class, such as `NodeHttpRunner`                                |
-| `app/**/<name>-config.ts`                                | `…Config` class, such as `EnvAppConfig`                                  |
-| `app/**/<name>-command.ts`                               | `…Command` class, such as `TypesCommand`                                 |
+| File                                                | Exports                                                                                                |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `domain/<feature>/<feature>-entity.ts`              | plain names, such as `Note`                                                                            |
+| `domain/<feature>/<feature>-repo.ts`                | `…Repo` port interface, such as `NotesRepo`                                                            |
+| `domain/<feature>/use-cases/<use-case>-use-case.ts` | `…UseCase` interface and `…UseCaseImpl` class, such as `CreateNoteUseCase` and `CreateNoteUseCaseImpl` |
+| `data/sources/<system>/<name>-source.ts`            | `…Source` interface and class, such as `DbSource` and `PostgresDbSource`                               |
+| `data/<feature>/<feature>-repo.ts`                  | `…Repo` class, such as `PostgresNotesRepo`                                                             |
+| `app/**/<feature>-route.ts`                         | `…Route` class, such as `NotesRoute`                                                                   |
+| `app/**/<feature>-schema.ts`                        | `…Schema`, such as `notesSchema`                                                                       |
+| `app/**/<name>-middleware.ts`                       | `…Middleware`, such as `authMiddleware`                                                                |
+| `app/**/<name>-error-handler.ts`                    | `…ErrorHandler`, such as `problemErrorHandler`                                                         |
+| `app/**/<name>-server.ts`                           | `…Server` class, such as `HonoHttpServer`                                                              |
+| `app/**/<name>-runner.ts`                           | `…Runner` class, such as `NodeHttpRunner`                                                              |
+| `app/**/<name>-config.ts`                           | `…Config` class, such as `EnvAppConfig`                                                                |
+| `app/**/<name>-command.ts`                          | `…Command` class, such as `TypesCommand`                                                               |
 
 Every exported function and constant in a file of any kind but entity takes the suffix, and may start with `create`. Entity exports are exempt, and so are types and the interfaces that sit beside a class, such as `DbSourceOptions`. A file exports only its kind: a helper that fits no kind stays unexported in the file that uses it. Any other file name in `domain/`, `data/` or `app/` is rejected.
 
@@ -106,7 +104,7 @@ Tests mirror the code they test: `tests/<path>.test.ts` tests `src/<path>.ts`, a
 ## A request
 
 1. A route in `app/http/<feature>/<feature>-route.ts` calls `execute` on a use case interface.
-2. The use case impl in `domain/<feature>/use-cases/<use-case>-use-case-impl.ts` applies the entity rules and calls the repo port.
+2. The use case class in `domain/<feature>/use-cases/<use-case>-use-case.ts` applies the entity rules and calls the repo port.
 3. The port is backed by the adapter in `data/<feature>/<feature>-repo.ts`, such as `PostgresNotesRepo`, which `dependencies.ts` passed in.
 4. The adapter calls its data sources, such as hand-written SQL through `DbSource` in `data/sources/db/db-source.ts`, and maps the results to entities.
 5. The data source talks to Postgres or the other service and parses the response with zod.
