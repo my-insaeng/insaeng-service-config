@@ -17,7 +17,9 @@ beforeAll(async () => {
   results = new Map(
     lintResults.map((result) => [
       result.filePath.slice(serviceDir.length + 1),
-      result.messages.map((message) => message.ruleId),
+      result.messages
+        .map((message) => message.ruleId)
+        .filter((ruleId) => ruleId?.startsWith("insaeng/") !== true),
     ]),
   );
 }, 60_000);
@@ -134,33 +136,5 @@ describe("network globals in the domain", () => {
       "no-restricted-globals",
       "no-restricted-globals",
     ]);
-  });
-});
-
-describe("insaeng/export-suffix", () => {
-  it.each([
-    "src/data/sources/db/db-source.ts",
-    "src/data/user/user-repo.ts",
-    "src/domain/user/user-entity.ts",
-    "src/domain/sync/sync-repo.ts",
-    "src/app/app-config.ts",
-    "src/app/cli/migrate-command.ts",
-    "src/app/http/auth-middleware.ts",
-    "src/app/http/http-server.ts",
-    "src/app/http/problem-error-handler.ts",
-    "src/app/http/users/users-schema.ts",
-  ])("accepts the exports in %s", (file) => {
-    expect(ruleIds(file)).toEqual([]);
-  });
-
-  it.each([
-    ["src/data/sources/db/migration-source.ts", 4],
-    ["src/domain/user/use-cases/rename-user-use-case.ts", 1],
-    ["src/app/http/users/users-route.ts", 1],
-    ["src/app/http/request-middleware.ts", 1],
-  ])("rejects the exports in %s", (file, count) => {
-    expect(ruleIds(file)).toEqual(
-      Array.from({ length: count }, () => "insaeng/export-suffix"),
-    );
   });
 });

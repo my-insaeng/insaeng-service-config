@@ -81,7 +81,7 @@ How the outside world reaches the service. Folders are free, one per adapter suc
 | `app/**/<name>-middleware.ts`                       | `…Middleware` functions                                          |
 | `app/**/<name>-error-handler.ts`                    | `…ErrorHandler` functions                                        |
 
-Exported functions and constants take the suffix and may start with `create`. Entity exports and supporting types are exempt. The lint checks only functions and constants for now; the checks on classes arrive in #67.
+Exported functions, constants and classes take the suffix, with `UseCaseImpl` for use case classes, and functions may start with `create`. Entity exports, supporting types and error classes, which extend a class ending in `Error` or `Exception`, are exempt.
 
 ## A request
 
@@ -97,4 +97,4 @@ Tests live in `tests/` and run on Vitest. Domain tests use in-memory fakes of th
 
 ## Enforcement
 
-The folder layout, file and export names, mirrored tests and import directions are enforced by `@insaeng/eslint-config` in `pnpm lint`. The rules are in [`packages/eslint-config/src/boundaries.ts`](packages/eslint-config/src/boundaries.ts), [`naming.ts`](packages/eslint-config/src/naming.ts) and [`test-layout.ts`](packages/eslint-config/src/test-layout.ts).
+The folder layout, file and export names, mirrored tests and import directions are enforced by `@insaeng/eslint-config` in `pnpm lint`. In `naming.ts`, `insaeng/export-suffix` checks export names, `insaeng/class-exports` rejects exported functions in source, repo, use case, route, server, runner, config and command files, `insaeng/class-implements` requires each class exported from them, error classes aside, to implement an interface, and `insaeng/repo-interface-exports` lets repo interface files export only types and interfaces. The rules are in [`packages/eslint-config/src/boundaries.ts`](packages/eslint-config/src/boundaries.ts), [`naming.ts`](packages/eslint-config/src/naming.ts) and [`test-layout.ts`](packages/eslint-config/src/test-layout.ts).
