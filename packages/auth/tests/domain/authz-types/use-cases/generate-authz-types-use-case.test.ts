@@ -1,7 +1,7 @@
 import { format } from "prettier";
 import { describe, expect, it } from "vitest";
 import type { AuthzSchema } from "../../../../src/domain/authz-types/authz-types-entity.js";
-import { generateAuthzTypesUseCase } from "../../../../src/domain/authz-types/use-cases/generate-authz-types-use-case.js";
+import { GenerateAuthzTypesUseCaseImpl } from "../../../../src/domain/authz-types/use-cases/generate-authz-types-use-case.js";
 
 const notes: AuthzSchema = {
   namespaces: [
@@ -70,9 +70,9 @@ const docs: AuthzSchema = {
   ],
 };
 
-describe("generateAuthzTypesUseCase", () => {
+describe("GenerateAuthzTypesUseCaseImpl", () => {
   it("renders the action union and one type per entity", () => {
-    expect(generateAuthzTypesUseCase(notes)).toBe(
+    expect(new GenerateAuthzTypesUseCaseImpl().execute(notes)).toBe(
       [
         'export type Action = "notes:delete" | "notes:read";',
         "",
@@ -92,7 +92,7 @@ describe("generateAuthzTypesUseCase", () => {
   });
 
   it("renders namespaces, optional, nested, set and extension attributes", () => {
-    const text = generateAuthzTypesUseCase(docs);
+    const text = new GenerateAuthzTypesUseCaseImpl().execute(docs);
 
     expect(text).toContain(
       [
@@ -111,15 +111,15 @@ describe("generateAuthzTypesUseCase", () => {
 
   it("renders text that Prettier leaves unchanged", async () => {
     for (const schema of [notes, docs]) {
-      const text = generateAuthzTypesUseCase(schema);
+      const text = new GenerateAuthzTypesUseCaseImpl().execute(schema);
 
       expect(await format(text, { parser: "typescript" })).toBe(text);
     }
   });
 
   it("renders never when the schema has no actions", () => {
-    expect(generateAuthzTypesUseCase({ namespaces: [] })).toMatch(
-      /^export type Action = never;\n/,
-    );
+    expect(
+      new GenerateAuthzTypesUseCaseImpl().execute({ namespaces: [] }),
+    ).toMatch(/^export type Action = never;\n/);
   });
 });
