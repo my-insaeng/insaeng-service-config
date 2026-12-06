@@ -1,5 +1,36 @@
 # @insaeng/auth
 
+## 0.6.0
+
+### Minor Changes
+
+- aafcb64: **Breaking:** the assert-can use case is now a class that implements its interface.
+
+  - `createAuth().assertCan` is now an `AssertCanUseCase`: call `assertCan.execute({ principal, action, resource })` instead of `assertCan(principal, action, resource)`.
+  - `@insaeng/auth/domain` exports `AssertCanUseCase` and `AssertCanInput` instead of `AssertCan`.
+  - `@insaeng/auth` exports `AssertCanUseCaseImpl`, built with `new AssertCanUseCaseImpl(authRepo)`, instead of `assertCanUseCase`.
+
+- 97fb3b0: **Breaking:** the token sources are now classes that implement their interfaces.
+
+  - `@insaeng/auth/testing`: `createTestIssuerSource(options)` is replaced by `TestIssuerSource.create(options)`, which still resolves to a `TestIssuer`.
+  - `@insaeng/auth/client`: `createOauthSource(options)` is replaced by `new ClientCredentialsOauthSource(options)`, which implements `OauthSource`.
+
+  `createAuth` is unchanged and now builds a `JoseJwksSource` internally.
+
+- d216218: **Breaking:** the auth repo and the access-token use case are now classes that implement their interfaces.
+
+  - `createAuth().verifyAccessToken` is now a `VerifyAccessTokenUseCase`: call `verifyAccessToken.execute(token)` instead of `verifyAccessToken(token)`.
+  - `createAuthMiddleware({ verifyAccessToken })` takes a `VerifyAccessTokenUseCase`.
+  - `@insaeng/auth/domain` exports `VerifyAccessTokenUseCase` instead of `VerifyAccessToken`.
+  - `@insaeng/auth` exports `VerifyAccessTokenUseCaseImpl`, built with `new VerifyAccessTokenUseCaseImpl(authRepo)`, instead of `verifyAccessTokenUseCase`.
+
+- 4ecddc0: The Cedar policy and schema sources are now classes that implement their interfaces: `WasmCedarSource` implements `CedarSource` and `WasmCedarSchemaSource` implements the new `CedarSchemaSource`. The public entries and `createAuth` are unchanged.
+
+### Patch Changes
+
+- 06c0cff: The authz types generator and the `insaeng-auth types` command are now classes, and the generator reads the Cedar schema through an authz types repo. The command's flags and output are unchanged.
+- 0dfb0e3: `TokenRequestError` now lives in the auth entity, so `@insaeng/auth/domain` exports it too. `@insaeng/auth/client` still exports it, so existing imports are unchanged.
+
 ## 0.5.0
 
 ### Minor Changes
