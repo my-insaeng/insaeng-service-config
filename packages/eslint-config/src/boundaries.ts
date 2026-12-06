@@ -73,6 +73,10 @@ export function boundaries(options: BoundariesOptions = {}) {
             category: "domain",
             pattern: "src/domain/*/use-cases/*-use-case.ts",
           },
+          {
+            category: "use-case-impl",
+            pattern: "src/domain/*/use-cases/*-use-case-impl.ts",
+          },
           { category: "data", pattern: "src/data/sources/*/*-source.ts" },
           { category: "data", pattern: "src/data/*/*-repo.ts" },
           ...Object.keys(appSuffixes).map((kind) => ({
@@ -96,12 +100,24 @@ export function boundaries(options: BoundariesOptions = {}) {
             policies: [
               {
                 from: {
-                  file: { categories: ["domain", "port", "data", "app"] },
+                  file: {
+                    categories: [
+                      "domain",
+                      "port",
+                      "use-case-impl",
+                      "data",
+                      "app",
+                    ],
+                  },
                 },
                 allow: { to: { file: { categories: "domain" } } },
               },
               {
-                from: { file: { categories: ["domain", "port", "data"] } },
+                from: {
+                  file: {
+                    categories: ["domain", "port", "use-case-impl", "data"],
+                  },
+                },
                 allow: { to: { file: { categories: "port" } } },
               },
               {
@@ -117,7 +133,14 @@ export function boundaries(options: BoundariesOptions = {}) {
                 allow: {
                   to: {
                     file: {
-                      categories: ["domain", "port", "data", "app", "main"],
+                      categories: [
+                        "domain",
+                        "port",
+                        "use-case-impl",
+                        "data",
+                        "app",
+                        "main",
+                      ],
                     },
                   },
                 },

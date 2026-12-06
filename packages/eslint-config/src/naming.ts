@@ -16,6 +16,7 @@ export const appSuffixes = {
 const suffixes = {
   source: "Source",
   repo: "Repo",
+  "use-case-impl": "UseCaseImpl",
   "use-case": "UseCase",
   ...appSuffixes,
 } as const;
@@ -33,7 +34,7 @@ export const exportSuffixRule: Rule.RuleModule = {
     type: "problem",
     docs: {
       description:
-        "Require values exported from suffixed source, repo, use-case and app files to end with the matching suffix",
+        "Require values exported from suffixed source, repo, use-case, use-case-impl and app files to end with the matching suffix",
     },
     messages: {
       suffix:
