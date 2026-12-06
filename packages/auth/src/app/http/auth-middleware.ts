@@ -5,7 +5,7 @@ import { matchedRoutes } from "hono/route";
 import {
   Unauthenticated,
   type Principal,
-  type VerifyAccessToken,
+  type VerifyAccessTokenUseCase,
 } from "../../domain/auth/auth-entity.js";
 import { authErrorHandler } from "./auth-error-handler.js";
 
@@ -19,7 +19,7 @@ export type OpenAPIApp = Pick<OpenAPIHono, "getOpenAPI31Document">;
 
 export interface AuthMiddlewareOptions {
   app: OpenAPIApp;
-  verifyAccessToken: VerifyAccessToken;
+  verifyAccessToken: VerifyAccessTokenUseCase;
 }
 
 const methods = [
@@ -91,7 +91,7 @@ export function createAuthMiddleware({
       return authErrorHandler(new Unauthenticated(), c);
     }
     try {
-      c.set("principal", await verifyAccessToken(token));
+      c.set("principal", await verifyAccessToken.execute(token));
     } catch (error) {
       if (error instanceof Unauthenticated) {
         return authErrorHandler(error, c);

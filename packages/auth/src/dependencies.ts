@@ -1,4 +1,4 @@
-import { createAuthRepo, type AuthResource } from "./data/auth/auth-repo.js";
+import { JwksCedarAuthRepo, type AuthResource } from "./data/auth/auth-repo.js";
 import { WasmCedarSource } from "./data/sources/cedar/cedar-source.js";
 import {
   JoseJwksSource,
@@ -10,28 +10,28 @@ import {
   type AssertCan,
 } from "./domain/auth/use-cases/assert-can-use-case.js";
 import {
-  verifyAccessTokenUseCase,
-  type VerifyAccessToken,
+  VerifyAccessTokenUseCaseImpl,
+  type VerifyAccessTokenUseCase,
 } from "./domain/auth/use-cases/verify-access-token-use-case.js";
 
 export type { AuthResource, JwksSourceOptions };
-export { assertCanUseCase, verifyAccessTokenUseCase };
+export { assertCanUseCase, VerifyAccessTokenUseCaseImpl };
 
 export type AuthOptions = JwksSourceOptions & { authzDir: string };
 
 export interface Auth {
   authRepo: AuthRepo<string, AuthResource>;
-  verifyAccessToken: VerifyAccessToken;
+  verifyAccessToken: VerifyAccessTokenUseCase;
   assertCan: AssertCan<string, AuthResource>;
 }
 
 export function createAuth({ authzDir, ...options }: AuthOptions): Auth {
   const jwks = new JoseJwksSource(options);
   const cedar = new WasmCedarSource({ dir: authzDir });
-  const authRepo = createAuthRepo({ jwks, cedar });
+  const authRepo = new JwksCedarAuthRepo({ jwks, cedar });
   return {
     authRepo,
-    verifyAccessToken: verifyAccessTokenUseCase({ authRepo }),
+    verifyAccessToken: new VerifyAccessTokenUseCaseImpl(authRepo),
     assertCan: assertCanUseCase({ authRepo }),
   };
 }

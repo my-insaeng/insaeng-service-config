@@ -61,40 +61,48 @@ function toEntity(
   return { uid, attrs: attrs as CedarEntity["attrs"], parents };
 }
 
-export function createAuthRepo({
-  jwks,
-  cedar,
-}: AuthRepoDeps): AuthRepo<string, AuthResource> {
-  return {
-    async findPrincipal(accessToken) {
-      try {
-        return toPrincipal(await jwks.verify(accessToken));
-      } catch (error) {
-        if (isRejectedToken(error)) {
-          return undefined;
-        }
-        throw error;
+export class JwksCedarAuthRepo implements AuthRepo<string, AuthResource> {
+  private readonly jwks: JwksSource;
+  private readonly cedar: CedarSource;
+
+  constructor({ jwks, cedar }: AuthRepoDeps) {
+    this.jwks = jwks;
+    this.cedar = cedar;
+  }
+
+  async findPrincipal(accessToken: string): Promise<Principal | undefined> {
+    try {
+      return toPrincipal(await this.jwks.verify(accessToken));
+    } catch (error) {
+      if (isRejectedToken(error)) {
+        return undefined;
       }
-    },
-    can(principal, action, { type, id = randomUUID(), ...attributes }) {
-      const principalUid = {
-        type: principal.kind === "client" ? "Client" : "User",
-        id: principal.id,
-      };
-      const roles = principal.roles.map((role) => ({ type: "Role", id: role }));
-      const resourceUid = { type, id };
-      return Promise.resolve(
-        cedar.isAuthorized({
-          principal: principalUid,
-          action: { type: "Action", id: action },
-          resource: resourceUid,
-          entities: [
-            toEntity(principalUid, {}, roles),
-            ...roles.map((role) => toEntity(role)),
-            toEntity(resourceUid, attributes),
-          ],
-        }),
-      );
-    },
-  };
+      throw error;
+    }
+  }
+
+  can(
+    principal: Principal,
+    action: string,
+    { type, id = randomUUID(), ...attributes }: AuthResource,
+  ): Promise<boolean> {
+    const principalUid = {
+      type: principal.kind === "client" ? "Client" : "User",
+      id: principal.id,
+    };
+    const roles = principal.roles.map((role) => ({ type: "Role", id: role }));
+    const resourceUid = { type, id };
+    return Promise.resolve(
+      this.cedar.isAuthorized({
+        principal: principalUid,
+        action: { type: "Action", id: action },
+        resource: resourceUid,
+        entities: [
+          toEntity(principalUid, {}, roles),
+          ...roles.map((role) => toEntity(role)),
+          toEntity(resourceUid, attributes),
+        ],
+      }),
+    );
+  }
 }

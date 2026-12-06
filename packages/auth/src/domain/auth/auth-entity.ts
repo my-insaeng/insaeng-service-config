@@ -1,6 +1,6 @@
 export type { AuthRepo } from "./auth-repo.js";
 export type { AssertCan } from "./use-cases/assert-can-use-case.js";
-export type { VerifyAccessToken } from "./use-cases/verify-access-token-use-case.js";
+export type { VerifyAccessTokenUseCase } from "./use-cases/verify-access-token-use-case.js";
 
 export interface Principal {
   kind: "user" | "client";

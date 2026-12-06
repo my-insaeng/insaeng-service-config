@@ -8,7 +8,7 @@ import {
 import {
   Unauthenticated,
   type Principal,
-  type VerifyAccessToken,
+  type VerifyAccessTokenUseCase,
 } from "../../../src/domain/auth/auth-entity.js";
 
 const principal: Principal = { kind: "user", id: "user-1", roles: ["member"] };
@@ -56,16 +56,17 @@ function createRoutes() {
 }
 
 function createApp(routes = createRoutes()) {
-  const verifyAccessToken = vi.fn<VerifyAccessToken>((token) =>
+  const execute = vi.fn<VerifyAccessTokenUseCase["execute"]>((token) =>
     token === "good-token"
       ? Promise.resolve(principal)
       : Promise.reject(new Unauthenticated()),
   );
+  const verifyAccessToken: VerifyAccessTokenUseCase = { execute };
   const app = new OpenAPIHono<AuthEnv>();
   app.use(createAuthMiddleware({ app: routes, verifyAccessToken }));
   app.onError(authErrorHandler);
   app.route("/", routes);
-  return { app, verifyAccessToken };
+  return { app, execute };
 }
 
 function get(app: OpenAPIHono<AuthEnv>, path: string, token?: string) {
@@ -89,10 +90,10 @@ async function expectUnauthenticated(response: Response) {
 
 describe("createAuthMiddleware", () => {
   it("answers 401 when the Authorization header is missing", async () => {
-    const { app, verifyAccessToken } = createApp();
+    const { app, execute } = createApp();
 
     await expectUnauthenticated(await get(app, "/me"));
-    expect(verifyAccessToken).not.toHaveBeenCalled();
+    expect(execute).not.toHaveBeenCalled();
   });
 
   it("answers 401 when the header is not a bearer token", async () => {
@@ -104,10 +105,10 @@ describe("createAuthMiddleware", () => {
   });
 
   it("answers 401 when the access token is rejected", async () => {
-    const { app, verifyAccessToken } = createApp();
+    const { app, execute } = createApp();
 
     await expectUnauthenticated(await get(app, "/me", "bad-token"));
-    expect(verifyAccessToken).toHaveBeenCalledExactlyOnceWith("bad-token");
+    expect(execute).toHaveBeenCalledExactlyOnceWith("bad-token");
   });
 
   it("passes the verified principal to the handler", async () => {
@@ -119,12 +120,12 @@ describe("createAuthMiddleware", () => {
   });
 
   it("skips authentication on routes declared public", async () => {
-    const { app, verifyAccessToken } = createApp();
+    const { app, execute } = createApp();
     const response = await get(app, "/notes/note-1");
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ id: "note-1" });
-    expect(verifyAccessToken).not.toHaveBeenCalled();
+    expect(execute).not.toHaveBeenCalled();
   });
 
   it("still requires a token for other methods on a public path", async () => {
