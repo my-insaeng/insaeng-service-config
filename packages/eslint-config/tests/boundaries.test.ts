@@ -35,6 +35,7 @@ describe("boundaries/dependencies", () => {
     "src/domain/user/user-repo.ts",
     "src/domain/user/use-cases/find-user-use-case.ts",
     "src/domain/billing/use-cases/charge-payer-use-case.ts",
+    "src/domain/order/use-cases/place-order-use-case-impl.ts",
     "src/data/user/user-repo.ts",
     "src/app/http/http-server.ts",
     "src/dependencies.ts",
@@ -49,6 +50,7 @@ describe("boundaries/dependencies", () => {
     "src/app/db/db-config.ts",
     "src/app/http/http-runner.ts",
     "src/app/http/users/user-lookup-middleware.ts",
+    "src/app/http/orders/orders-route.ts",
     "src/data/wiring/wiring-repo.ts",
   ])("rejects the import in %s", (file) => {
     expect(ruleIds(file)).toEqual(["boundaries/dependencies"]);
@@ -60,6 +62,7 @@ describe("boundaries/no-unknown-files", () => {
     "src/domain/user/user-entity.ts",
     "src/domain/user/user-repo.ts",
     "src/domain/user/use-cases/find-user-use-case.ts",
+    "src/domain/order/use-cases/place-order-use-case-impl.ts",
     "src/data/sources/memory/memory-source.ts",
     "src/data/sources/db/db-source.ts",
     "src/data/user/user-repo.ts",
@@ -143,6 +146,7 @@ describe("insaeng/export-suffix", () => {
     "src/data/user/user-repo.ts",
     "src/domain/user/user-entity.ts",
     "src/domain/sync/sync-repo.ts",
+    "src/domain/order/use-cases/place-order-use-case-impl.ts",
     "src/app/app-config.ts",
     "src/app/cli/migrate-command.ts",
     "src/app/http/auth-middleware.ts",
@@ -156,6 +160,7 @@ describe("insaeng/export-suffix", () => {
   it.each([
     ["src/data/sources/db/migration-source.ts", 4],
     ["src/domain/user/use-cases/rename-user-use-case.ts", 1],
+    ["src/domain/user/use-cases/rename-user-use-case-impl.ts", 1],
     ["src/app/http/users/users-route.ts", 1],
     ["src/app/http/request-middleware.ts", 1],
   ])("rejects the exports in %s", (file, count) => {
