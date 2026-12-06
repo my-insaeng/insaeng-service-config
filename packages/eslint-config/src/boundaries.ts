@@ -75,7 +75,7 @@ export function boundaries(options: BoundariesOptions = {}) {
               "src/domain/*/use-cases/*-use-case.ts",
             ],
           },
-          { category: "port", pattern: "src/domain/*/*-repo.ts" },
+          { category: "repo", pattern: "src/domain/*/*-repo.ts" },
           { category: "data", pattern: "src/data/sources/*/*-source.ts" },
           { category: "data", pattern: "src/data/*/*-repo.ts" },
           ...Object.keys(appSuffixes).map((kind) => ({
@@ -108,7 +108,7 @@ export function boundaries(options: BoundariesOptions = {}) {
               {
                 from: { file: { categories: "app" } },
                 allow: { to: { file: { categories: "app" } } },
-                disallow: { to: { file: { categories: "port" } } },
+                disallow: { to: { file: { categories: "repo" } } },
               },
               {
                 from: { file: { categories: "main" } },
