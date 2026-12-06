@@ -6,8 +6,8 @@ import {
 } from "./data/sources/jwks/jwks-source.js";
 import type { AuthRepo } from "./domain/auth/auth-repo.js";
 import {
-  assertCanUseCase,
-  type AssertCan,
+  AssertCanUseCaseImpl,
+  type AssertCanUseCase,
 } from "./domain/auth/use-cases/assert-can-use-case.js";
 import {
   VerifyAccessTokenUseCaseImpl,
@@ -15,14 +15,14 @@ import {
 } from "./domain/auth/use-cases/verify-access-token-use-case.js";
 
 export type { AuthResource, JwksSourceOptions };
-export { assertCanUseCase, VerifyAccessTokenUseCaseImpl };
+export { AssertCanUseCaseImpl, VerifyAccessTokenUseCaseImpl };
 
 export type AuthOptions = JwksSourceOptions & { authzDir: string };
 
 export interface Auth {
   authRepo: AuthRepo<string, AuthResource>;
   verifyAccessToken: VerifyAccessTokenUseCase;
-  assertCan: AssertCan<string, AuthResource>;
+  assertCan: AssertCanUseCase<string, AuthResource>;
 }
 
 export function createAuth({ authzDir, ...options }: AuthOptions): Auth {
@@ -32,6 +32,6 @@ export function createAuth({ authzDir, ...options }: AuthOptions): Auth {
   return {
     authRepo,
     verifyAccessToken: new VerifyAccessTokenUseCaseImpl(authRepo),
-    assertCan: assertCanUseCase({ authRepo }),
+    assertCan: new AssertCanUseCaseImpl(authRepo),
   };
 }

@@ -40,10 +40,10 @@ describe("createAuth", () => {
     );
 
     await expect(
-      assertCan(principal, "notes:read", note),
+      assertCan.execute({ principal, action: "notes:read", resource: note }),
     ).resolves.toBeUndefined();
     await expect(
-      assertCan(principal, "notes:write", note),
+      assertCan.execute({ principal, action: "notes:write", resource: note }),
     ).rejects.toBeInstanceOf(Forbidden);
   });
 

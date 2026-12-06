@@ -4,7 +4,7 @@ import {
   type AuthRepo,
   type Principal,
 } from "../../../../src/domain/auth/auth-entity.js";
-import { assertCanUseCase } from "../../../../src/domain/auth/use-cases/assert-can-use-case.js";
+import { AssertCanUseCaseImpl } from "../../../../src/domain/auth/use-cases/assert-can-use-case.js";
 
 type Action = "notes:read" | "notes:write";
 interface Note {
@@ -21,16 +21,22 @@ function authRepo(allowed: boolean) {
   return { can };
 }
 
-describe("assertCanUseCase", () => {
+describe("AssertCanUseCaseImpl", () => {
   it("resolves when the auth repo allows the action", async () => {
-    const check = assertCanUseCase({ authRepo: authRepo(true) });
+    const assertCan = new AssertCanUseCaseImpl(authRepo(true));
 
-    await expect(check(principal, "notes:read", note)).resolves.toBeUndefined();
+    await expect(
+      assertCan.execute({ principal, action: "notes:read", resource: note }),
+    ).resolves.toBeUndefined();
   });
 
   it("throws Forbidden carrying the action when the auth repo denies it", async () => {
-    const check = assertCanUseCase({ authRepo: authRepo(false) });
-    const result = check(principal, "notes:write", note);
+    const assertCan = new AssertCanUseCaseImpl(authRepo(false));
+    const result = assertCan.execute({
+      principal,
+      action: "notes:write",
+      resource: note,
+    });
 
     await expect(result).rejects.toBeInstanceOf(Forbidden);
     await expect(result).rejects.toMatchObject({
@@ -42,7 +48,11 @@ describe("assertCanUseCase", () => {
   it("passes the principal, action and resource to the auth repo", async () => {
     const repo = authRepo(true);
 
-    await assertCanUseCase({ authRepo: repo })(principal, "notes:read", note);
+    await new AssertCanUseCaseImpl(repo).execute({
+      principal,
+      action: "notes:read",
+      resource: note,
+    });
 
     expect(repo.can).toHaveBeenCalledExactlyOnceWith(
       principal,
