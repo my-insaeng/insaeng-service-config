@@ -67,12 +67,15 @@ export function boundaries(options: BoundariesOptions = {}) {
       files: ["src/**"],
       settings: {
         "boundaries/files": [
-          { category: "domain", pattern: "src/domain/*/*-entity.ts" },
-          { category: "port", pattern: "src/domain/*/*-repo.ts" },
           {
             category: "domain",
-            pattern: "src/domain/*/use-cases/*-use-case.ts",
+            pattern: [
+              "src/domain/*/*-entity.ts",
+              "src/domain/*/*-repo.ts",
+              "src/domain/*/use-cases/*-use-case.ts",
+            ],
           },
+          { category: "repo", pattern: "src/domain/*/*-repo.ts" },
           { category: "data", pattern: "src/data/sources/*/*-source.ts" },
           { category: "data", pattern: "src/data/*/*-repo.ts" },
           ...Object.keys(appSuffixes).map((kind) => ({
@@ -95,14 +98,8 @@ export function boundaries(options: BoundariesOptions = {}) {
             checkUnknownLocals: true,
             policies: [
               {
-                from: {
-                  file: { categories: ["domain", "port", "data", "app"] },
-                },
+                from: { file: { categories: ["domain", "data", "app"] } },
                 allow: { to: { file: { categories: "domain" } } },
-              },
-              {
-                from: { file: { categories: ["domain", "port", "data"] } },
-                allow: { to: { file: { categories: "port" } } },
               },
               {
                 from: { file: { categories: "data" } },
@@ -111,14 +108,13 @@ export function boundaries(options: BoundariesOptions = {}) {
               {
                 from: { file: { categories: "app" } },
                 allow: { to: { file: { categories: "app" } } },
+                disallow: { to: { file: { categories: "repo" } } },
               },
               {
                 from: { file: { categories: "main" } },
                 allow: {
                   to: {
-                    file: {
-                      categories: ["domain", "port", "data", "app", "main"],
-                    },
+                    file: { categories: ["domain", "data", "app", "main"] },
                   },
                 },
               },
