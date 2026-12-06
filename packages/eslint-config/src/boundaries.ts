@@ -67,12 +67,16 @@ export function boundaries(options: BoundariesOptions = {}) {
       files: ["src/**"],
       settings: {
         "boundaries/files": [
-          { category: "domain", pattern: "src/domain/*/*-entity.ts" },
-          { category: "port", pattern: "src/domain/*/*-repo.ts" },
           {
             category: "domain",
-            pattern: "src/domain/*/use-cases/*-use-case.ts",
+            pattern: [
+              "src/domain/*/*-entity.ts",
+              "src/domain/*/*-repo.ts",
+              "src/domain/*/use-cases/*-use-case.ts",
+              "src/domain/*/use-cases/*-use-case-impl.ts",
+            ],
           },
+          { category: "port", pattern: "src/domain/*/*-repo.ts" },
           {
             category: "use-case-impl",
             pattern: "src/domain/*/use-cases/*-use-case-impl.ts",
@@ -99,26 +103,8 @@ export function boundaries(options: BoundariesOptions = {}) {
             checkUnknownLocals: true,
             policies: [
               {
-                from: {
-                  file: {
-                    categories: [
-                      "domain",
-                      "port",
-                      "use-case-impl",
-                      "data",
-                      "app",
-                    ],
-                  },
-                },
+                from: { file: { categories: ["domain", "data", "app"] } },
                 allow: { to: { file: { categories: "domain" } } },
-              },
-              {
-                from: {
-                  file: {
-                    categories: ["domain", "port", "use-case-impl", "data"],
-                  },
-                },
-                allow: { to: { file: { categories: "port" } } },
               },
               {
                 from: { file: { categories: "data" } },
@@ -127,21 +113,17 @@ export function boundaries(options: BoundariesOptions = {}) {
               {
                 from: { file: { categories: "app" } },
                 allow: { to: { file: { categories: "app" } } },
+                disallow: { to: { file: { categories: "port" } } },
+              },
+              {
+                from: { file: { categories: ["domain", "data", "app"] } },
+                disallow: { to: { file: { categories: "use-case-impl" } } },
               },
               {
                 from: { file: { categories: "main" } },
                 allow: {
                   to: {
-                    file: {
-                      categories: [
-                        "domain",
-                        "port",
-                        "use-case-impl",
-                        "data",
-                        "app",
-                        "main",
-                      ],
-                    },
+                    file: { categories: ["domain", "data", "app", "main"] },
                   },
                 },
               },
