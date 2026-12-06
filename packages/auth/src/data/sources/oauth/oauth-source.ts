@@ -71,34 +71,58 @@ function toCachedToken(body: unknown): CachedToken {
   };
 }
 
-export function createOauthSource(options: OauthSourceOptions): OauthSource {
-  const { clientId, privateKey, resource } = options;
-  const tokenEndpoint = String(options.tokenEndpoint);
-  const fetchToken = options.fetch ?? globalThis.fetch;
-  const kid = privateKey.kid ?? "";
-  if (kid === "") {
-    throw new TypeError('Client private key must have a "kid"');
+export class ClientCredentialsOauthSource implements OauthSource {
+  private readonly tokenEndpoint: string;
+  private readonly clientId: string;
+  private readonly privateKey: JWK;
+  private readonly kid: string;
+  private readonly resource: string;
+  private readonly fetchToken: typeof fetch;
+  private key: ReturnType<typeof importJWK> | undefined;
+  private cached: CachedToken | undefined;
+  private pending: Promise<string> | undefined;
+
+  constructor(options: OauthSourceOptions) {
+    const kid = options.privateKey.kid ?? "";
+    if (kid === "") {
+      throw new TypeError('Client private key must have a "kid"');
+    }
+    this.tokenEndpoint = String(options.tokenEndpoint);
+    this.clientId = options.clientId;
+    this.privateKey = options.privateKey;
+    this.kid = kid;
+    this.resource = options.resource;
+    this.fetchToken = options.fetch ?? globalThis.fetch;
   }
 
-  let key: ReturnType<typeof importJWK> | undefined;
-  let cached: CachedToken | undefined;
-  let pending: Promise<string> | undefined;
+  getToken(): Promise<string> {
+    if (
+      this.cached !== undefined &&
+      this.cached.expiresAt - Date.now() > REFRESH_MARGIN_MS
+    ) {
+      return Promise.resolve(this.cached.accessToken);
+    }
+    this.pending ??= this.requestToken().finally(() => {
+      this.pending = undefined;
+    });
+    return this.pending;
+  }
 
-  async function signAssertion(): Promise<string> {
-    key ??= importJWK(privateKey, "EdDSA");
+  private async signAssertion(): Promise<string> {
+    this.key ??= importJWK(this.privateKey, "EdDSA");
     return new SignJWT()
-      .setProtectedHeader({ alg: "EdDSA", kid })
-      .setIssuer(clientId)
-      .setSubject(clientId)
-      .setAudience(tokenEndpoint)
+      .setProtectedHeader({ alg: "EdDSA", kid: this.kid })
+      .setIssuer(this.clientId)
+      .setSubject(this.clientId)
+      .setAudience(this.tokenEndpoint)
       .setJti(crypto.randomUUID())
       .setIssuedAt()
       .setExpirationTime(`${String(ASSERTION_LIFETIME_SECONDS)}s`)
-      .sign(await key);
+      .sign(await this.key);
   }
 
-  async function requestToken(): Promise<string> {
-    const response = await fetchToken(tokenEndpoint, {
+  private async requestToken(): Promise<string> {
+    const response = await this.fetchToken(this.tokenEndpoint, {
       method: "POST",
       headers: {
         accept: "application/json",
@@ -107,8 +131,8 @@ export function createOauthSource(options: OauthSourceOptions): OauthSource {
       body: new URLSearchParams({
         grant_type: "client_credentials",
         client_assertion_type: ASSERTION_TYPE,
-        client_assertion: await signAssertion(),
-        resource,
+        client_assertion: await this.signAssertion(),
+        resource: this.resource,
       }),
     });
     const body = await readJson(response);
@@ -119,22 +143,7 @@ export function createOauthSource(options: OauthSourceOptions): OauthSource {
           : undefined;
       throw new TokenRequestError(response.status, error);
     }
-    cached = toCachedToken(body);
-    return cached.accessToken;
+    this.cached = toCachedToken(body);
+    return this.cached.accessToken;
   }
-
-  return {
-    getToken() {
-      if (
-        cached !== undefined &&
-        cached.expiresAt - Date.now() > REFRESH_MARGIN_MS
-      ) {
-        return Promise.resolve(cached.accessToken);
-      }
-      pending ??= requestToken().finally(() => {
-        pending = undefined;
-      });
-      return pending;
-    },
-  };
 }

@@ -16,8 +16,9 @@ import {
   vi,
 } from "vitest";
 import {
-  createOauthSource,
+  ClientCredentialsOauthSource,
   TokenRequestError,
+  type OauthSource,
 } from "../../../../src/data/sources/oauth/oauth-source.js";
 
 const tokenEndpoint = "https://auth.insaeng.test/oauth/token";
@@ -68,8 +69,8 @@ function fakeFetch(...responses: Response[]) {
   return fetch;
 }
 
-function client(fetch: typeof globalThis.fetch) {
-  return createOauthSource({
+function client(fetch: typeof globalThis.fetch): OauthSource {
+  return new ClientCredentialsOauthSource({
     tokenEndpoint,
     clientId,
     privateKey,
@@ -86,7 +87,7 @@ function sentForm(fetch: ReturnType<typeof fakeFetch>, call = 0) {
   return init?.body as URLSearchParams;
 }
 
-describe("createOauthSource", () => {
+describe("ClientCredentialsOauthSource", () => {
   it("posts a signed client assertion and returns the access token", async () => {
     const fetch = fakeFetch(tokenResponse("token-1"));
 
@@ -190,13 +191,14 @@ describe("createOauthSource", () => {
     const withoutKid: JWK = { ...privateKey };
     delete withoutKid.kid;
 
-    expect(() =>
-      createOauthSource({
-        tokenEndpoint,
-        clientId,
-        privateKey: withoutKid,
-        resource,
-      }),
+    expect(
+      () =>
+        new ClientCredentialsOauthSource({
+          tokenEndpoint,
+          clientId,
+          privateKey: withoutKid,
+          resource,
+        }),
     ).toThrow(TypeError);
   });
 });

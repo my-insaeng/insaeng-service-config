@@ -5,9 +5,9 @@ import { errors } from "jose";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createAuthRepo } from "../../../src/data/auth/auth-repo.js";
 import { createCedarSource } from "../../../src/data/sources/cedar/cedar-source.js";
-import { createJwksSource } from "../../../src/data/sources/jwks/jwks-source.js";
+import { JoseJwksSource } from "../../../src/data/sources/jwks/jwks-source.js";
 import {
-  createTestIssuerSource,
+  TestIssuerSource,
   type TestIssuer,
 } from "../../../src/data/sources/jwks/test-issuer-source.js";
 import type { Principal } from "../../../src/domain/auth/auth-entity.js";
@@ -18,12 +18,12 @@ const cedar = createCedarSource({
 let issuer: TestIssuer;
 
 beforeAll(async () => {
-  issuer = await createTestIssuerSource();
+  issuer = await TestIssuerSource.create();
 });
 
 function authRepo() {
   return createAuthRepo({
-    jwks: createJwksSource({
+    jwks: new JoseJwksSource({
       keys: issuer.keys,
       issuer: issuer.issuer,
       audience: issuer.audience,
@@ -87,7 +87,7 @@ describe("AuthRepo.findPrincipal", () => {
     );
     const { port } = server.address() as AddressInfo;
     const repo = createAuthRepo({
-      jwks: createJwksSource({
+      jwks: new JoseJwksSource({
         jwksUrl: `http://127.0.0.1:${String(port)}/.well-known/jwks.json`,
         issuer: issuer.issuer,
         audience: issuer.audience,

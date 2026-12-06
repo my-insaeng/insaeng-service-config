@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
-  createTestIssuerSource,
+  TestIssuerSource,
   type TestIssuer,
 } from "../src/data/sources/jwks/test-issuer-source.js";
 import { createAuth } from "../src/dependencies.js";
@@ -10,7 +10,7 @@ import { Forbidden } from "../src/domain/auth/auth-entity.js";
 let issuer: TestIssuer;
 
 beforeAll(async () => {
-  issuer = await createTestIssuerSource();
+  issuer = await TestIssuerSource.create();
 });
 
 function auth(authzDir = join(import.meta.dirname, "fixtures/authz")) {
