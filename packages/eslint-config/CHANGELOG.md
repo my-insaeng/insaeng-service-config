@@ -1,5 +1,11 @@
 # @insaeng/eslint-config
 
+## 0.7.0
+
+### Minor Changes
+
+- 3529dd2: Add a `job` kind to the service layout for scheduled background work. A `src/app/**/<name>-job.ts` file is an app file that exports a `…Job` class implementing an interface.
+
 ## 0.6.0
 
 ### Minor Changes
