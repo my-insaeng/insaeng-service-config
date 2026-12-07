@@ -38,6 +38,7 @@ function problems(file: string) {
 describe("insaeng/mirrored-tests", () => {
   it.each([
     "tests/order/order-entity.test.ts",
+    "tests/order/order-page.test.tsx",
     "tests/scripts/release.test.ts",
     "tests/support/build-order.ts",
   ])("accepts %s", (file) => {
@@ -55,13 +56,24 @@ describe("insaeng/mirrored-tests", () => {
     ]);
   });
 
+  it("rejects a .test.tsx without a .tsx source file", () => {
+    expect(problems("tests/order/order-list-page.test.tsx")).toEqual([
+      {
+        ruleId: "insaeng/mirrored-tests",
+        line: 1,
+        message:
+          "tests/order/order-list-page.test.tsx has no source at src/order/order-list-page.tsx; mirror the source path or move shared code to tests/support/.",
+      },
+    ]);
+  });
+
   it("rejects a helper outside tests/support and tests/fixtures", () => {
     expect(problems("tests/order/build-order.ts")).toEqual([
       {
         ruleId: "insaeng/mirrored-tests",
         line: 1,
         message:
-          "tests/order/build-order.ts is not a .test.ts file; move it to tests/support/ or tests/fixtures/.",
+          "tests/order/build-order.ts is not a .test.ts or .test.tsx file; move it to tests/support/ or tests/fixtures/.",
       },
     ]);
   });

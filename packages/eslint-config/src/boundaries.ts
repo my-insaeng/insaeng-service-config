@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { createConfig } from "@boundaries/eslint-plugin/config";
 import { defineConfig } from "eslint/config";
-import { appSuffixes } from "./naming.js";
+import { appSuffixes, extensionOf } from "./naming.js";
 
 export interface BoundariesOptions {
   rootDir?: string | undefined;
@@ -80,7 +80,7 @@ export function boundaries(options: BoundariesOptions = {}) {
           { category: "data", pattern: "src/data/*/*-repo.ts" },
           ...Object.keys(appSuffixes).map((kind) => ({
             category: "app",
-            pattern: `src/app/**/*-${kind}.ts`,
+            pattern: `src/app/**/*-${kind}.${extensionOf(kind)}`,
           })),
           { category: "main", pattern: "src/main.ts" },
           { category: "main", pattern: "src/dependencies.ts" },

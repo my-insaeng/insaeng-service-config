@@ -62,8 +62,19 @@ run(
       "class NotesRoute {}\nexport { NotesRoute };",
     ],
     ["src/domain/note/note-entity.ts", "export class Note {}"],
+    [
+      "src/app/http/notes/notes-page.tsx",
+      "export function NotesPage() {\n  return <main />;\n}\nexport const NotePage = () => <article />;",
+    ],
+    ["src/app/http/notes/notes-page.ts", "export function Notes() {}"],
+    ["src/app/http/notes/notes-route.tsx", "export function notes() {}"],
   ],
   [
+    [
+      "src/app/http/notes/notes-page.tsx",
+      "export function Notes() {\n  return <main />;\n}",
+      1,
+    ],
     [
       "src/data/sources/db/migration-source.ts",
       'export function runMigration() {}\nexport const { migrationTable, migrationSource } = { migrationTable: "", migrationSource: "" };\nfunction reset() {}\nexport { reset, reset as resetSource };',
@@ -109,6 +120,10 @@ run(
     [
       "src/app/http/notes/notes-schema.ts",
       "export const parseNotesSchema = () => 1;",
+    ],
+    [
+      "src/app/http/notes/notes-page.tsx",
+      "export const NotesPage = () => <main />;",
     ],
     ["src/domain/note/note-entity.ts", "export function noteTitle() {}"],
     ["src/domain/note/note-repo.ts", "export function noteRepo() {}"],
@@ -168,6 +183,7 @@ run(
       "src/app/http/problem-error-handler.ts",
       "export class ProblemErrorHandler {}",
     ],
+    ["src/app/http/notes/notes-page.tsx", "export class NotesPage {}"],
   ],
   [
     ["src/data/note/note-repo.ts", "export class PostgresNoteRepo {}", 1],

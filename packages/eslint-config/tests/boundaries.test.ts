@@ -39,6 +39,7 @@ describe("boundaries/dependencies", () => {
     "src/domain/billing/use-cases/charge-payer-use-case.ts",
     "src/data/user/user-repo.ts",
     "src/app/http/http-server.ts",
+    "src/app/http/users/users-page.tsx",
     "src/dependencies.ts",
     "src/main.ts",
   ])("allows the imports in %s", (file) => {
@@ -70,6 +71,7 @@ describe("boundaries/no-unknown-files", () => {
     "src/app/http/auth-middleware.ts",
     "src/app/http/problem-error-handler.ts",
     "src/app/http/users/users-schema.ts",
+    "src/app/http/users/users-page.tsx",
     "src/dependencies.ts",
     "src/main.ts",
   ])("accepts %s", (file) => {
@@ -86,6 +88,7 @@ describe("boundaries/no-unknown-files", () => {
     "src/data/sources/db/client.ts",
     "src/app/config.ts",
     "src/app/http/routes.ts",
+    "src/app/http/home-route.tsx",
   ])("rejects %s", (file) => {
     expect(ruleIds(file)).toEqual(["boundaries/no-unknown-files"]);
   });

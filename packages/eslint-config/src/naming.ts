@@ -11,6 +11,7 @@ export const appSuffixes = {
   runner: "Runner",
   config: "Config",
   command: "Command",
+  page: "Page",
 } as const;
 
 const suffixes = {
@@ -38,7 +39,13 @@ const classOnlyKinds = new Set<string>([
   "command",
 ]);
 
-const kindPattern = new RegExp(`-(${Object.keys(suffixes).join("|")})\\.ts$`);
+export function extensionOf(kind: string) {
+  return kind === "page" ? "tsx" : "ts";
+}
+
+const kindPattern = new RegExp(
+  `-(${Object.keys(suffixes).join("|")})\\.(tsx?)$`,
+);
 
 const repoInterfacePattern =
   /[\\/]src[\\/]domain[\\/][^\\/]+[\\/][^\\/]+-repo\.ts$/;
@@ -52,7 +59,10 @@ interface Exported {
 }
 
 function kindOf(filename: string) {
-  return kindPattern.exec(basename(filename))?.[1] as Kind | undefined;
+  const [, kind, extension] = kindPattern.exec(basename(filename)) ?? [];
+  return kind !== undefined && extension === extensionOf(kind)
+    ? (kind as Kind)
+    : undefined;
 }
 
 function classOnlyKindOf(filename: string) {
@@ -264,7 +274,9 @@ export const namingRules = {
 export function naming(plugin: ESLint.Plugin) {
   return defineConfig({
     name: "insaeng/naming",
-    files: Object.keys(suffixes).map((kind) => `**/src/**/*-${kind}.ts`),
+    files: Object.keys(suffixes).map(
+      (kind) => `**/src/**/*-${kind}.${extensionOf(kind)}`,
+    ),
     plugins: { insaeng: plugin },
     rules: {
       "insaeng/export-suffix": "error",

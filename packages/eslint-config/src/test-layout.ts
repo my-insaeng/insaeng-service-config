@@ -20,9 +20,12 @@ function findPackageRoot(dir: string): string | undefined {
   return root;
 }
 
-function expectedSource(path: string) {
-  const name = path.slice(0, -".test.ts".length);
-  return name.startsWith("scripts/") ? `${name}.ts` : `src/${name}.ts`;
+const testPattern = /^(.+)\.test\.(tsx?)$/;
+
+function expectedSource(name: string, extension: string) {
+  return name.startsWith("scripts/")
+    ? `${name}.${extension}`
+    : `src/${name}.${extension}`;
 }
 
 function findProblem(filename: string) {
@@ -38,10 +41,11 @@ function findProblem(filename: string) {
   if (path.startsWith("support/") || path.startsWith("fixtures/")) {
     return undefined;
   }
-  if (!path.endsWith(".test.ts")) {
+  const [, name, extension] = testPattern.exec(path) ?? [];
+  if (name === undefined || extension === undefined) {
     return { messageId: "misplaced", data: { file } };
   }
-  const source = expectedSource(path);
+  const source = expectedSource(name, extension);
   return existsSync(join(root, source))
     ? undefined
     : { messageId: "orphaned", data: { test: file, source } };
@@ -58,7 +62,7 @@ export const mirroredTestsRule: Rule.RuleModule = {
       orphaned:
         "{{test}} has no source at {{source}}; mirror the source path or move shared code to tests/support/.",
       misplaced:
-        "{{file}} is not a .test.ts file; move it to tests/support/ or tests/fixtures/.",
+        "{{file}} is not a .test.ts or .test.tsx file; move it to tests/support/ or tests/fixtures/.",
     },
     schema: [],
   },
