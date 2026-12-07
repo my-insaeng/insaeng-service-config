@@ -39,6 +39,7 @@ describe("boundaries/dependencies", () => {
     "src/domain/billing/use-cases/charge-payer-use-case.ts",
     "src/data/user/user-repo.ts",
     "src/app/http/http-server.ts",
+    "src/app/jobs/registry-sync-job.ts",
     "src/dependencies.ts",
     "src/main.ts",
   ])("allows the imports in %s", (file) => {
@@ -52,6 +53,7 @@ describe("boundaries/dependencies", () => {
     "src/app/http/http-runner.ts",
     "src/app/http/users/user-lookup-middleware.ts",
     "src/data/wiring/wiring-repo.ts",
+    "src/app/jobs/user-cleanup-job.ts",
   ])("rejects the import in %s", (file) => {
     expect(ruleIds(file)).toEqual(["boundaries/dependencies"]);
   });
@@ -67,6 +69,7 @@ describe("boundaries/no-unknown-files", () => {
     "src/data/user/user-repo.ts",
     "src/app/app-config.ts",
     "src/app/cli/migrate-command.ts",
+    "src/app/jobs/registry-sync-job.ts",
     "src/app/http/auth-middleware.ts",
     "src/app/http/problem-error-handler.ts",
     "src/app/http/users/users-schema.ts",
