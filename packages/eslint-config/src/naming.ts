@@ -11,6 +11,7 @@ export const appSuffixes = {
   runner: "Runner",
   config: "Config",
   command: "Command",
+  job: "Job",
 } as const;
 
 const suffixes = {
@@ -36,6 +37,7 @@ const classOnlyKinds = new Set<string>([
   "runner",
   "config",
   "command",
+  "job",
 ]);
 
 const kindPattern = new RegExp(`-(${Object.keys(suffixes).join("|")})\\.ts$`);

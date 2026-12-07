@@ -25,7 +25,7 @@ Each arrow is an allowed import direction. Everything points towards the domain,
 
 - **Imports point inwards.** The domain imports only the domain. Data imports data and the domain. App imports app and the domain, but not repo interfaces. No layer imports the composition root.
 - **The domain does no I/O.** It imports no framework, database, network or Node I/O code, so it runs the same in a test as in production.
-- **Classes against interfaces.** Every data source, repo, use case, route, server, runner, config and command is a class that implements an interface. Whatever uses it depends on the interface, in constructor parameters, fields and types, never on the class.
+- **Classes against interfaces.** Every data source, repo, use case, route, server, runner, config, command and job is a class that implements an interface. Whatever uses it depends on the interface, in constructor parameters, fields and types, never on the class.
 - **Only the composition root constructs.** Classes receive their dependencies through the constructor. `dependencies.ts` is the one place that calls `new` on them, and there is no DI container, so the whole object graph is visible there.
 - **Everything else stays plain.** Entities, schemas, middleware, error handlers and composition roots are functions, types and values, not classes.
 - **One kind per file.** A file name ends with its kind, its exports carry the kind's suffix, and it exports only that kind. A file that fits no kind is rejected.
@@ -50,7 +50,7 @@ Makes the repo interfaces real:
 
 ### App: `src/app/`
 
-How the outside world reaches the service. Folders are free, one per adapter such as `http/` or `cli/` and one per feature inside it, but every file is one of the app kinds under [Naming](#naming). Routes map requests to use case interfaces and results back to responses, servers assemble routes, runners start and stop servers, configs load and validate settings, and commands are CLI entry points. Schemas, middleware and error handlers are functions and values.
+How the outside world reaches the service. Folders are free, one per adapter such as `http/` or `cli/` and one per feature inside it, but every file is one of the app kinds under [Naming](#naming). Routes map requests to use case interfaces and results back to responses, servers assemble routes, runners start and stop servers, configs load and validate settings, commands are CLI entry points, and jobs are scheduled background work that the composition root starts. Schemas, middleware and error handlers are functions and values.
 
 ### Composition root: `src/main.ts` and `src/dependencies.ts`
 
@@ -77,6 +77,7 @@ How the outside world reaches the service. Folders are free, one per adapter suc
 | `app/**/<name>-runner.ts`                           | `…Runner` class                                                  |
 | `app/**/<name>-config.ts`                           | `…Config` class                                                  |
 | `app/**/<name>-command.ts`                          | `…Command` class                                                 |
+| `app/**/<name>-job.ts`                              | `…Job` class, for scheduled background work                      |
 | `app/**/<feature>-schema.ts`                        | `…Schema` values                                                 |
 | `app/**/<name>-middleware.ts`                       | `…Middleware` functions                                          |
 | `app/**/<name>-error-handler.ts`                    | `…ErrorHandler` functions                                        |

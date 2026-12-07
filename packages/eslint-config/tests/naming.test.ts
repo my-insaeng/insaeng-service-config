@@ -62,6 +62,10 @@ run(
       "class NotesRoute {}\nexport { NotesRoute };",
     ],
     ["src/domain/note/note-entity.ts", "export class Note {}"],
+    [
+      "src/app/jobs/registry-sync-job.ts",
+      "export class RegistrySyncJob implements Job {}",
+    ],
   ],
   [
     [
@@ -87,6 +91,11 @@ run(
     ["src/app/cli/types-command.ts", "export class Types extends Base {}", 1],
     ["src/data/sources/oauth/oauth-source.ts", error, 1],
     ["src/app/http/problem-error-handler.ts", exception, 1],
+    [
+      "src/app/jobs/registry-sync-job.ts",
+      "export class RegistrySync implements Job {}",
+      1,
+    ],
   ],
 );
 
@@ -148,6 +157,11 @@ run(
       "export async function typesCommand() {}",
       1,
     ],
+    [
+      "src/app/jobs/registry-sync-job.ts",
+      "export function startRegistrySyncJob() {}",
+      1,
+    ],
   ],
 );
 
@@ -163,6 +177,10 @@ run(
     [
       "src/app/cli/types-command.ts",
       "class TypesCommand implements Command {}\nexport { TypesCommand };",
+    ],
+    [
+      "src/app/jobs/registry-sync-job.ts",
+      "export class RegistrySyncJob implements Job {}",
     ],
     [
       "src/app/http/problem-error-handler.ts",
@@ -188,6 +206,7 @@ run(
       "class EnvAppConfig {}\nexport { EnvAppConfig };",
       1,
     ],
+    ["src/app/jobs/registry-sync-job.ts", "export class RegistrySyncJob {}", 1],
   ],
 );
 
