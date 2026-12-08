@@ -61,7 +61,7 @@ How the outside world reaches the service. Folders are free, one per adapter suc
 3. Domain: the use cases, which take the repos and other use cases.
 4. App: the routes, which take the use cases, then the servers and runners.
 
-`main.ts` imports the dependencies, runs the migrations and starts the service. A package with its own roots, such as `createAuthz` and `createPrincipal` in `@insaeng/auth`, follows the same rules.
+`main.ts` imports the dependencies, runs the migrations and starts the service. A package with its own root, such as `createAuth` in `@insaeng/auth`, follows the same rules.
 
 ## Naming
 

@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   Forbidden,
-  type AuthzRepo,
+  type AuthRepo,
   type Principal,
-} from "../../../../src/domain/authz/authz-entity.js";
-import { AssertCanUseCaseImpl } from "../../../../src/domain/authz/use-cases/assert-can-use-case.js";
+} from "../../../../src/domain/auth/auth-entity.js";
+import { AssertCanUseCaseImpl } from "../../../../src/domain/auth/use-cases/assert-can-use-case.js";
 
 type Action = "notes:read" | "notes:write";
 interface Note {
@@ -15,7 +15,7 @@ const principal: Principal = { kind: "user", id: "user-1", roles: ["member"] };
 const note: Note = { ownerId: "user-1" };
 
 function authRepo(allowed: boolean) {
-  const can = vi.fn<AuthzRepo<Action, Note>["can"]>(() =>
+  const can = vi.fn<AuthRepo<Action, Note>["can"]>(() =>
     Promise.resolve(allowed),
   );
   return { can };

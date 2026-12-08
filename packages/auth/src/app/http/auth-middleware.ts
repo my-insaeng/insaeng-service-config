@@ -6,7 +6,7 @@ import {
   Unauthenticated,
   type Principal,
   type VerifyAccessTokenUseCase,
-} from "../../domain/principal/principal-entity.js";
+} from "../../domain/auth/auth-entity.js";
 import { authErrorHandler } from "./auth-error-handler.js";
 
 export { authErrorHandler } from "./auth-error-handler.js";

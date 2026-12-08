@@ -1,5 +1,5 @@
-import { Forbidden, type Principal } from "../authz-entity.js";
-import type { AuthzRepo } from "../authz-repo.js";
+import { Forbidden, type Principal } from "../auth-entity.js";
+import type { AuthRepo } from "../auth-repo.js";
 
 export interface AssertCanInput<Action extends string, Resource> {
   principal: Principal;
@@ -15,10 +15,10 @@ export class AssertCanUseCaseImpl<
   Action extends string,
   Resource,
 > implements AssertCanUseCase<Action, Resource> {
-  private readonly authzRepo: AuthzRepo<Action, Resource>;
+  private readonly authRepo: Pick<AuthRepo<Action, Resource>, "can">;
 
-  constructor(authzRepo: AuthzRepo<Action, Resource>) {
-    this.authzRepo = authzRepo;
+  constructor(authRepo: Pick<AuthRepo<Action, Resource>, "can">) {
+    this.authRepo = authRepo;
   }
 
   async execute({
@@ -26,7 +26,7 @@ export class AssertCanUseCaseImpl<
     action,
     resource,
   }: AssertCanInput<Action, Resource>): Promise<void> {
-    if (!(await this.authzRepo.can(principal, action, resource))) {
+    if (!(await this.authRepo.can(principal, action, resource))) {
       throw new Forbidden(action);
     }
   }
