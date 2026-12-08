@@ -4,51 +4,73 @@ import {
   TestIssuerSource,
   type TestIssuer,
 } from "../src/data/sources/jwks/test-issuer-source.js";
-import { createAuth, createAuthz } from "../src/dependencies.js";
+import { createAuthz, createPrincipal } from "../src/dependencies.js";
 import { Forbidden, type Principal } from "../src/domain/authz/authz-entity.js";
+import { Unauthenticated } from "../src/domain/principal/principal-entity.js";
 
+const authzDir = join(import.meta.dirname, "fixtures/authz");
 let issuer: TestIssuer;
 
 beforeAll(async () => {
   issuer = await TestIssuerSource.create();
 });
 
-function auth(authzDir = join(import.meta.dirname, "fixtures/authz")) {
-  return createAuth({
+function principal() {
+  return createPrincipal({
     keys: issuer.keys,
     issuer: issuer.issuer,
     audience: issuer.audience,
-    authzDir,
   });
 }
 
-describe("createAuth", () => {
-  const note = {
-    type: "Note",
-    id: "note-1",
-    owner: { type: "User", id: "owner" },
-  };
+describe("createPrincipal", () => {
+  it("verifies a caller's access token", async () => {
+    const { verifyAccessToken } = principal();
 
-  it("checks a verified caller against the service's policies", async () => {
-    const { verifyAccessToken, assertCan } = auth();
-    const principal = await verifyAccessToken.execute(
+    await expect(
+      verifyAccessToken.execute(
+        await issuer.signAccessToken({
+          sub: "user-1",
+          roles: ["viewer"],
+          client_id: "web",
+        }),
+      ),
+    ).resolves.toEqual({ kind: "user", id: "user-1", roles: ["viewer"] });
+    await expect(
+      verifyAccessToken.execute("not-a-token"),
+    ).rejects.toBeInstanceOf(Unauthenticated);
+  });
+
+  it("composes with createAuthz to check a verified caller", async () => {
+    const { verifyAccessToken } = principal();
+    const { assertCan } = createAuthz({ authzDir });
+    const caller = await verifyAccessToken.execute(
       await issuer.signAccessToken({
         sub: "user-1",
         roles: ["viewer"],
         client_id: "web",
       }),
     );
+    const note = {
+      type: "Note",
+      id: "note-1",
+      owner: { type: "User", id: "owner" },
+    };
 
     await expect(
-      assertCan.execute({ principal, action: "notes:read", resource: note }),
+      assertCan.execute({
+        principal: caller,
+        action: "notes:read",
+        resource: note,
+      }),
     ).resolves.toBeUndefined();
     await expect(
-      assertCan.execute({ principal, action: "notes:write", resource: note }),
+      assertCan.execute({
+        principal: caller,
+        action: "notes:write",
+        resource: note,
+      }),
     ).rejects.toBeInstanceOf(Forbidden);
-  });
-
-  it("throws when the policy folder cannot be loaded", () => {
-    expect(() => auth(join(import.meta.dirname, "fixtures"))).toThrow();
   });
 });
 
@@ -64,25 +86,28 @@ describe("createAuthz", () => {
     id: "note-1",
     owner: { type: "User", id: "owner" },
   };
-  const principal: Principal = {
+  const caller: Principal = {
     kind: "user",
     id: "user-1",
     roles: ["viewer"],
   };
 
   it("checks a caller against the service's policies with no token options", async () => {
-    const { authzRepo, assertCan } = createAuthz<Action, NoteResource>({
-      authzDir: join(import.meta.dirname, "fixtures/authz"),
-    });
+    const { assertCan } = createAuthz<Action, NoteResource>({ authzDir });
 
-    await expect(authzRepo.can(principal, "notes:read", note)).resolves.toBe(
-      true,
-    );
     await expect(
-      assertCan.execute({ principal, action: "notes:read", resource: note }),
+      assertCan.execute({
+        principal: caller,
+        action: "notes:read",
+        resource: note,
+      }),
     ).resolves.toBeUndefined();
     await expect(
-      assertCan.execute({ principal, action: "notes:write", resource: note }),
+      assertCan.execute({
+        principal: caller,
+        action: "notes:write",
+        resource: note,
+      }),
     ).rejects.toBeInstanceOf(Forbidden);
   });
 

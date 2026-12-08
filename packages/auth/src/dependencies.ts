@@ -6,7 +6,6 @@ import {
   type JwksSourceOptions,
 } from "./data/sources/jwks/jwks-source.js";
 import type { AuthzRepo } from "./domain/authz/authz-repo.js";
-import type { PrincipalRepo } from "./domain/principal/principal-repo.js";
 import {
   AssertCanUseCaseImpl,
   type AssertCanUseCase,
@@ -23,46 +22,21 @@ export interface AuthzOptions {
   authzDir: string;
 }
 
-export interface Authz<
-  Action extends string = string,
-  Resource extends AuthResource = AuthResource,
-> {
-  authzRepo: AuthzRepo<Action, Resource>;
-  assertCan: AssertCanUseCase<Action, Resource>;
-}
-
 export function createAuthz<
   Action extends string = string,
   Resource extends AuthResource = AuthResource,
->({ authzDir }: AuthzOptions): Authz<Action, Resource> {
+>({
+  authzDir,
+}: AuthzOptions): { assertCan: AssertCanUseCase<Action, Resource> } {
   const cedar = new WasmCedarSource({ dir: authzDir });
   const authzRepo: AuthzRepo<Action, Resource> = new CedarAuthzRepo({ cedar });
-  return {
-    authzRepo,
-    assertCan: new AssertCanUseCaseImpl(authzRepo),
-  };
+  return { assertCan: new AssertCanUseCaseImpl(authzRepo) };
 }
 
-export type AuthOptions = JwksSourceOptions & AuthzOptions;
-
-export interface Auth<
-  Action extends string = string,
-  Resource extends AuthResource = AuthResource,
-> extends Authz<Action, Resource> {
-  principalRepo: PrincipalRepo;
+export function createPrincipal(options: JwksSourceOptions): {
   verifyAccessToken: VerifyAccessTokenUseCase;
-}
-
-export function createAuth<
-  Action extends string = string,
-  Resource extends AuthResource = AuthResource,
->({ authzDir, ...options }: AuthOptions): Auth<Action, Resource> {
+} {
   const jwks = new JoseJwksSource(options);
-  const authz = createAuthz<Action, Resource>({ authzDir });
-  const principalRepo: PrincipalRepo = new JwksPrincipalRepo({ jwks });
-  return {
-    ...authz,
-    principalRepo,
-    verifyAccessToken: new VerifyAccessTokenUseCaseImpl(principalRepo),
-  };
+  const principalRepo = new JwksPrincipalRepo({ jwks });
+  return { verifyAccessToken: new VerifyAccessTokenUseCaseImpl(principalRepo) };
 }
