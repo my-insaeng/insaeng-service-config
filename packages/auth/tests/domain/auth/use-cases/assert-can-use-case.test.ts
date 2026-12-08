@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   Forbidden,
-  type AuthRepo,
+  type AuthzRepo,
   type Principal,
 } from "../../../../src/domain/auth/auth-entity.js";
 import { AssertCanUseCaseImpl } from "../../../../src/domain/auth/use-cases/assert-can-use-case.js";
@@ -15,7 +15,7 @@ const principal: Principal = { kind: "user", id: "user-1", roles: ["member"] };
 const note: Note = { ownerId: "user-1" };
 
 function authRepo(allowed: boolean) {
-  const can = vi.fn<AuthRepo<Action, Note>["can"]>(() =>
+  const can = vi.fn<AuthzRepo<Action, Note>["can"]>(() =>
     Promise.resolve(allowed),
   );
   return { can };

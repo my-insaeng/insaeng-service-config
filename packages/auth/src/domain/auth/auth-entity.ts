@@ -1,4 +1,3 @@
-export type { AuthRepo } from "./auth-repo.js";
 export type { AuthzRepo } from "./authz-repo.js";
 export type { PrincipalRepo } from "./principal-repo.js";
 export type {

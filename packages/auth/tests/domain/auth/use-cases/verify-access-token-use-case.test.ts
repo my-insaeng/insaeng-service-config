@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   Unauthenticated,
-  type AuthRepo,
+  type PrincipalRepo,
   type Principal,
 } from "../../../../src/domain/auth/auth-entity.js";
 import { VerifyAccessTokenUseCaseImpl } from "../../../../src/domain/auth/use-cases/verify-access-token-use-case.js";
@@ -9,7 +9,7 @@ import { VerifyAccessTokenUseCaseImpl } from "../../../../src/domain/auth/use-ca
 const principal: Principal = { kind: "user", id: "user-1", roles: ["member"] };
 
 function authRepo(found: Principal | undefined) {
-  const findPrincipal = vi.fn<AuthRepo["findPrincipal"]>(() =>
+  const findPrincipal = vi.fn<PrincipalRepo["findPrincipal"]>(() =>
     Promise.resolve(found),
   );
   return { findPrincipal };

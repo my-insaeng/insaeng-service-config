@@ -5,7 +5,6 @@ import {
   JoseJwksSource,
   type JwksSourceOptions,
 } from "./data/sources/jwks/jwks-source.js";
-import type { AuthRepo } from "./domain/auth/auth-repo.js";
 import type { AuthzRepo } from "./domain/auth/authz-repo.js";
 import type { PrincipalRepo } from "./domain/auth/principal-repo.js";
 import {
@@ -49,10 +48,9 @@ export type AuthOptions = JwksSourceOptions & AuthzOptions;
 export interface Auth<
   Action extends string = string,
   Resource extends AuthResource = AuthResource,
-> {
-  authRepo: AuthRepo<Action, Resource>;
+> extends Authz<Action, Resource> {
+  principalRepo: PrincipalRepo;
   verifyAccessToken: VerifyAccessTokenUseCase;
-  assertCan: AssertCanUseCase<Action, Resource>;
 }
 
 export function createAuth<
@@ -60,15 +58,11 @@ export function createAuth<
   Resource extends AuthResource = AuthResource,
 >({ authzDir, ...options }: AuthOptions): Auth<Action, Resource> {
   const jwks = new JoseJwksSource(options);
-  const { authzRepo, assertCan } = createAuthz<Action, Resource>({ authzDir });
+  const authz = createAuthz<Action, Resource>({ authzDir });
   const principalRepo: PrincipalRepo = new JwksPrincipalRepo({ jwks });
   return {
-    authRepo: {
-      findPrincipal: (accessToken) => principalRepo.findPrincipal(accessToken),
-      can: (principal, action, resource) =>
-        authzRepo.can(principal, action, resource),
-    },
+    ...authz,
+    principalRepo,
     verifyAccessToken: new VerifyAccessTokenUseCaseImpl(principalRepo),
-    assertCan,
   };
 }
