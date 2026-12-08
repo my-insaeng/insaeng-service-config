@@ -59,6 +59,47 @@ function renderAction(actions: string[]): string {
   return `export type Action =\n${actions.map((action) => `  | ${JSON.stringify(action)}`).join("\n")};\n`;
 }
 
+function renderSignature(head: string, params: string[], tail: string) {
+  const line = `${head}(${params.join(", ")})${tail}`;
+  return line.length <= maxLineLength
+    ? line
+    : `${head}(\n${params.map((param) => `  ${param},\n`).join("")})${tail}`;
+}
+
+interface Entity {
+  name: string;
+  cedarName: string;
+  attributes: AuthzAttribute[];
+}
+
+function renderAttributesType({ name, attributes }: Entity): string {
+  return attributes.length === 0
+    ? `export type ${name} = Record<string, never>;\n`
+    : `export interface ${name} {\n${renderAttributes(attributes, "")}}\n`;
+}
+
+function renderResourceType({ name, cedarName, attributes }: Entity): string {
+  const type = JSON.stringify(cedarName);
+  return attributes.length === 0
+    ? `export type ${name}Resource = Pick<EntityUid<${type}>, "type"> & {\n  id?: string;\n};\n`
+    : `export type ${name}Resource = {\n  type: ${type};\n  id?: string;\n} & Pick<${name}, keyof ${name}>;\n`;
+}
+
+function renderBuilder({ name, cedarName, attributes }: Entity): string {
+  const hasAttributes = attributes.length > 0;
+  const signature = renderSignature(
+    `export function ${name.charAt(0).toLowerCase()}${name.slice(1)}Resource`,
+    [...(hasAttributes ? [`attributes: ${name}`] : []), "id?: string"],
+    `: ${name}Resource {`,
+  );
+  const body = [
+    `    type: ${JSON.stringify(cedarName)},\n`,
+    "    ...(id === undefined ? {} : { id }),\n",
+    hasAttributes ? "    ...attributes,\n" : "",
+  ].join("");
+  return `${signature}\n  return {\n${body}  };\n}\n`;
+}
+
 export class GenerateAuthzTypesUseCaseImpl implements GenerateAuthzTypesUseCase {
   private readonly authzTypesRepo: AuthzTypesRepo;
 
@@ -73,20 +114,22 @@ export class GenerateAuthzTypesUseCaseImpl implements GenerateAuthzTypesUseCase 
     ].sort();
     const entities = schema.namespaces
       .flatMap(({ name: namespace, entityTypes }) =>
-        entityTypes.map(({ name, attributes }) => ({
+        entityTypes.map(({ name, attributes }): Entity => ({
           name: [...namespace.split("::"), name].join(""),
+          cedarName: namespace === "" ? name : `${namespace}::${name}`,
           attributes,
         })),
       )
       .sort(byName)
-      .map(({ name, attributes }) =>
-        attributes.length === 0
-          ? `export type ${name} = Record<string, never>;\n`
-          : `export interface ${name} {\n${renderAttributes(attributes, "")}}\n`,
-      );
+      .flatMap((entity) => [
+        renderAttributesType(entity),
+        renderResourceType(entity),
+        renderBuilder(entity),
+      ]);
     return [
       renderAction(actions),
       "export interface EntityUid<Type extends string> {\n  type: Type;\n  id: string;\n}\n",
+      "export function entityUid<Type extends string>(\n  type: Type,\n  id: string,\n): EntityUid<Type> {\n  return { type, id };\n}\n",
       ...entities,
     ].join("\n");
   }
