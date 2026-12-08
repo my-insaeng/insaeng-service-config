@@ -1,10 +1,5 @@
-import type { Principal } from "./auth-entity.js";
+import type { AuthzRepo } from "./authz-repo.js";
+import type { PrincipalRepo } from "./principal-repo.js";
 
-export interface AuthRepo<Action extends string = string, Resource = unknown> {
-  findPrincipal(accessToken: string): Promise<Principal | undefined>;
-  can(
-    principal: Principal,
-    action: Action,
-    resource: Resource,
-  ): Promise<boolean>;
-}
+export interface AuthRepo<Action extends string = string, Resource = unknown>
+  extends PrincipalRepo, AuthzRepo<Action, Resource> {}

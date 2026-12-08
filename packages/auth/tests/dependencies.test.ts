@@ -4,8 +4,8 @@ import {
   TestIssuerSource,
   type TestIssuer,
 } from "../src/data/sources/jwks/test-issuer-source.js";
-import { createAuth } from "../src/dependencies.js";
-import { Forbidden } from "../src/domain/auth/auth-entity.js";
+import { createAuth, createAuthz } from "../src/dependencies.js";
+import { Forbidden, type Principal } from "../src/domain/auth/auth-entity.js";
 
 let issuer: TestIssuer;
 
@@ -49,5 +49,46 @@ describe("createAuth", () => {
 
   it("throws when the policy folder cannot be loaded", () => {
     expect(() => auth(join(import.meta.dirname, "fixtures"))).toThrow();
+  });
+});
+
+describe("createAuthz", () => {
+  type Action = "notes:read" | "notes:write";
+  type NoteResource = {
+    type: "Note";
+    id?: string;
+  } & Pick<{ owner: { type: "User"; id: string } }, "owner">;
+
+  const note: NoteResource = {
+    type: "Note",
+    id: "note-1",
+    owner: { type: "User", id: "owner" },
+  };
+  const principal: Principal = {
+    kind: "user",
+    id: "user-1",
+    roles: ["viewer"],
+  };
+
+  it("checks a caller against the service's policies with no token options", async () => {
+    const { authzRepo, assertCan } = createAuthz<Action, NoteResource>({
+      authzDir: join(import.meta.dirname, "fixtures/authz"),
+    });
+
+    await expect(authzRepo.can(principal, "notes:read", note)).resolves.toBe(
+      true,
+    );
+    await expect(
+      assertCan.execute({ principal, action: "notes:read", resource: note }),
+    ).resolves.toBeUndefined();
+    await expect(
+      assertCan.execute({ principal, action: "notes:write", resource: note }),
+    ).rejects.toBeInstanceOf(Forbidden);
+  });
+
+  it("throws when the policy folder cannot be loaded", () => {
+    expect(() =>
+      createAuthz({ authzDir: join(import.meta.dirname, "fixtures") }),
+    ).toThrow();
   });
 });
