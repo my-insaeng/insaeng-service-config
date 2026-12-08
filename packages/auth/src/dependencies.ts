@@ -17,20 +17,28 @@ import {
 export type { AuthResource, JwksSourceOptions };
 export { AssertCanUseCaseImpl, VerifyAccessTokenUseCaseImpl };
 
-export type AuthOptions = JwksSourceOptions & { authzDir: string };
+export type AuthDataOptions = JwksSourceOptions & { authzDir: string };
 
-export interface Auth {
+export interface AuthData {
   authRepo: AuthRepo<string, AuthResource>;
+}
+
+export interface AuthDomain {
   verifyAccessToken: VerifyAccessTokenUseCase;
   assertCan: AssertCanUseCase<string, AuthResource>;
 }
 
-export function createAuth({ authzDir, ...options }: AuthOptions): Auth {
+export function createAuthData({
+  authzDir,
+  ...options
+}: AuthDataOptions): AuthData {
   const jwks = new JoseJwksSource(options);
   const cedar = new WasmCedarSource({ dir: authzDir });
-  const authRepo = new JwksCedarAuthRepo({ jwks, cedar });
+  return { authRepo: new JwksCedarAuthRepo({ jwks, cedar }) };
+}
+
+export function createAuthDomain({ authRepo }: AuthData): AuthDomain {
   return {
-    authRepo,
     verifyAccessToken: new VerifyAccessTokenUseCaseImpl(authRepo),
     assertCan: new AssertCanUseCaseImpl(authRepo),
   };
