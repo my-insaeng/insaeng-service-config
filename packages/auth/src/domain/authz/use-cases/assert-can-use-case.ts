@@ -1,4 +1,4 @@
-import { Forbidden, type Principal } from "../auth-entity.js";
+import { Forbidden, type Principal } from "../authz-entity.js";
 import type { AuthzRepo } from "../authz-repo.js";
 
 export interface AssertCanInput<Action extends string, Resource> {

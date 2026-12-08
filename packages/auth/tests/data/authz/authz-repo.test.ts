@@ -1,8 +1,8 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CedarAuthzRepo } from "../../../src/data/auth/authz-repo.js";
+import { CedarAuthzRepo } from "../../../src/data/authz/authz-repo.js";
 import { WasmCedarSource } from "../../../src/data/sources/cedar/cedar-source.js";
-import type { Principal } from "../../../src/domain/auth/auth-entity.js";
+import type { Principal } from "../../../src/domain/principal/principal-entity.js";
 
 const authzRepo = new CedarAuthzRepo({
   cedar: new WasmCedarSource({

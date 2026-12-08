@@ -3,8 +3,8 @@ import {
   Unauthenticated,
   type PrincipalRepo,
   type Principal,
-} from "../../../../src/domain/auth/auth-entity.js";
-import { VerifyAccessTokenUseCaseImpl } from "../../../../src/domain/auth/use-cases/verify-access-token-use-case.js";
+} from "../../../../src/domain/principal/principal-entity.js";
+import { VerifyAccessTokenUseCaseImpl } from "../../../../src/domain/principal/use-cases/verify-access-token-use-case.js";
 
 const principal: Principal = { kind: "user", id: "user-1", roles: ["member"] };
 

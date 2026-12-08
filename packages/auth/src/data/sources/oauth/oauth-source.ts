@@ -1,5 +1,5 @@
 import { importJWK, SignJWT, type JWK } from "jose";
-import { TokenRequestError } from "../../../domain/auth/auth-entity.js";
+import { TokenRequestError } from "../../../domain/principal/principal-entity.js";
 
 export { TokenRequestError };
 

@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { errors } from "jose";
 import { beforeAll, describe, expect, it } from "vitest";
-import { JwksPrincipalRepo } from "../../../src/data/auth/principal-repo.js";
+import { JwksPrincipalRepo } from "../../../src/data/principal/principal-repo.js";
 import { JoseJwksSource } from "../../../src/data/sources/jwks/jwks-source.js";
 import {
   TestIssuerSource,

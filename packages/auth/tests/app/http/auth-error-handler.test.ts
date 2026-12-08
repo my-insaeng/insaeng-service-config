@@ -1,10 +1,8 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { authErrorHandler } from "../../../src/app/http/auth-error-handler.js";
-import {
-  Forbidden,
-  Unauthenticated,
-} from "../../../src/domain/auth/auth-entity.js";
+import { Forbidden } from "../../../src/domain/authz/authz-entity.js";
+import { Unauthenticated } from "../../../src/domain/principal/principal-entity.js";
 
 function createApp(error: Error) {
   const app = new Hono();

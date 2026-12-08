@@ -5,7 +5,7 @@ import {
   type TestIssuer,
 } from "../src/data/sources/jwks/test-issuer-source.js";
 import { createAuth, createAuthz } from "../src/dependencies.js";
-import { Forbidden, type Principal } from "../src/domain/auth/auth-entity.js";
+import { Forbidden, type Principal } from "../src/domain/authz/authz-entity.js";
 
 let issuer: TestIssuer;
 

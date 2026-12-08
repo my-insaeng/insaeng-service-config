@@ -1,7 +1,8 @@
 import { STATUS_CODES } from "node:http";
 import type { Context, ErrorHandler } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
-import { Forbidden, Unauthenticated } from "../../domain/auth/auth-entity.js";
+import { Forbidden } from "../../domain/authz/authz-entity.js";
+import { Unauthenticated } from "../../domain/principal/principal-entity.js";
 
 interface ProblemInput {
   status: ContentfulStatusCode;

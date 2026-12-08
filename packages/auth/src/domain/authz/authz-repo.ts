@@ -1,4 +1,4 @@
-import type { Principal } from "./auth-entity.js";
+import type { Principal } from "../principal/principal-entity.js";
 
 export interface AuthzRepo<Action extends string = string, Resource = unknown> {
   can(

@@ -9,7 +9,7 @@ import {
   Unauthenticated,
   type Principal,
   type VerifyAccessTokenUseCase,
-} from "../../../src/domain/auth/auth-entity.js";
+} from "../../../src/domain/principal/principal-entity.js";
 
 const principal: Principal = { kind: "user", id: "user-1", roles: ["member"] };
 const bearer = [{ bearer: [] }];

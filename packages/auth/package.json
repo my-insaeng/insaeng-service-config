@@ -15,7 +15,8 @@
     ".": "./src/dependencies.ts",
     "./client": "./src/data/sources/oauth/oauth-source.ts",
     "./testing": "./src/data/sources/jwks/test-issuer-source.ts",
-    "./domain": "./src/domain/auth/auth-entity.ts",
+    "./domain/authz": "./src/domain/authz/authz-entity.ts",
+    "./domain/principal": "./src/domain/principal/principal-entity.ts",
     "./hono": "./src/app/http/auth-middleware.ts"
   },
   "publishConfig": {
@@ -34,9 +35,13 @@
         "types": "./dist/data/sources/jwks/test-issuer-source.d.ts",
         "default": "./dist/data/sources/jwks/test-issuer-source.js"
       },
-      "./domain": {
-        "types": "./dist/domain/auth/auth-entity.d.ts",
-        "default": "./dist/domain/auth/auth-entity.js"
+      "./domain/authz": {
+        "types": "./dist/domain/authz/authz-entity.d.ts",
+        "default": "./dist/domain/authz/authz-entity.js"
+      },
+      "./domain/principal": {
+        "types": "./dist/domain/principal/principal-entity.d.ts",
+        "default": "./dist/domain/principal/principal-entity.js"
       },
       "./hono": {
         "types": "./dist/app/http/auth-middleware.d.ts",

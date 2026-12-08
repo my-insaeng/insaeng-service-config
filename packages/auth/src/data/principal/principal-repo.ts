@@ -1,6 +1,6 @@
 import { errors } from "jose";
-import type { Principal } from "../../domain/auth/auth-entity.js";
-import type { PrincipalRepo } from "../../domain/auth/principal-repo.js";
+import type { Principal } from "../../domain/principal/principal-entity.js";
+import type { PrincipalRepo } from "../../domain/principal/principal-repo.js";
 import type {
   AccessTokenClaims,
   JwksSource,

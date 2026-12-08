@@ -1,9 +1,4 @@
-export type { AuthzRepo } from "./authz-repo.js";
 export type { PrincipalRepo } from "./principal-repo.js";
-export type {
-  AssertCanInput,
-  AssertCanUseCase,
-} from "./use-cases/assert-can-use-case.js";
 export type { VerifyAccessTokenUseCase } from "./use-cases/verify-access-token-use-case.js";
 
 export interface Principal {
@@ -19,16 +14,6 @@ export class Unauthenticated extends Error {
 
   constructor() {
     super("Unauthenticated");
-  }
-}
-
-export class Forbidden<Action extends string = string> extends Error {
-  override readonly name = "Forbidden";
-  readonly action: Action;
-
-  constructor(action: Action) {
-    super(`Forbidden: ${action}`);
-    this.action = action;
   }
 }
 

@@ -1,4 +1,4 @@
-import { Unauthenticated, type Principal } from "../auth-entity.js";
+import { Unauthenticated, type Principal } from "../principal-entity.js";
 import type { PrincipalRepo } from "../principal-repo.js";
 
 export interface VerifyAccessTokenUseCase {

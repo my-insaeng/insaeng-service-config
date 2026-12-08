@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { Principal } from "../../domain/auth/auth-entity.js";
-import type { AuthzRepo } from "../../domain/auth/authz-repo.js";
+import type { Principal } from "../../domain/principal/principal-entity.js";
+import type { AuthzRepo } from "../../domain/authz/authz-repo.js";
 import type {
   CedarEntity,
   CedarEntityUid,

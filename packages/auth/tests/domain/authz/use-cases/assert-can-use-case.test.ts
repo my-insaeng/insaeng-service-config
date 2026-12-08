@@ -3,8 +3,8 @@ import {
   Forbidden,
   type AuthzRepo,
   type Principal,
-} from "../../../../src/domain/auth/auth-entity.js";
-import { AssertCanUseCaseImpl } from "../../../../src/domain/auth/use-cases/assert-can-use-case.js";
+} from "../../../../src/domain/authz/authz-entity.js";
+import { AssertCanUseCaseImpl } from "../../../../src/domain/authz/use-cases/assert-can-use-case.js";
 
 type Action = "notes:read" | "notes:write";
 interface Note {
