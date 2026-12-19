@@ -221,9 +221,6 @@ importers:
       '@cedar-policy/cedar-wasm':
         specifier: 4.15.0
         version: 4.15.0
-      jose:
-        specifier: 6.2.19
-        version: 6.2.19
     devDependencies:
       '@hono/zod-openapi':
         specifier: 1.6.3
@@ -237,6 +234,9 @@ importers:
       hono:
         specifier: 4.13.23
         version: 4.13.23
+      jose:
+        specifier: 6.2.19
+        version: 6.2.19
       prettier:
         specifier: 3.10.1
         version: 3.10.1
