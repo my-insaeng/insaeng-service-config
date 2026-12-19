@@ -17,15 +17,15 @@
   },
   "prettier": "@insaeng/prettier-config",
   "devDependencies": {
-    "@changesets/cli": "3.1.0",
+    "@changesets/cli": "3.2.0",
     "@insaeng/eslint-config": "workspace:*",
     "@insaeng/prettier-config": "workspace:*",
     "@insaeng/tsconfig": "workspace:*",
-    "@types/node": "24.19.4",
-    "eslint": "10.16.0",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
     "jiti": "2.7.0",
-    "prettier": "3.10.1",
-    "typescript": "6.0.3",
+    "prettier": "3.10.2",
+    "typescript": "7.0.2",
     "vitest": "5.1.2"
   }
 }
