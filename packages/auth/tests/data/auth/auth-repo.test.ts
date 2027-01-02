@@ -1,8 +1,6 @@
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { errors } from "jose";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { JwksCedarAuthRepo } from "../../../src/data/auth/auth-repo.js";
 import {
   WasmCedarSource,
@@ -24,13 +22,13 @@ beforeAll(async () => {
   issuer = await TestIssuerSource.create();
 });
 
-function authRepo() {
+afterAll(async () => {
+  await issuer.close();
+});
+
+function authRepo({ authUrl, app } = issuer) {
   return new JwksCedarAuthRepo({
-    jwks: new JoseJwksSource({
-      keys: issuer.keys,
-      issuer: issuer.issuer,
-      audience: issuer.audience,
-    }),
+    jwks: new JoseJwksSource({ authUrl, app }),
     cedar,
   });
 }
@@ -40,7 +38,6 @@ describe("AuthRepo.findPrincipal", () => {
     const token = await issuer.signAccessToken({
       sub: "user-1",
       roles: ["admin"],
-      client_id: "web",
       email: "user@insaeng.test",
       name: "User One",
     });
@@ -51,20 +48,54 @@ describe("AuthRepo.findPrincipal", () => {
       roles: ["admin"],
       email: "user@insaeng.test",
       name: "User One",
+      priorActors: [],
     });
   });
 
-  it("returns a client principal when the client is the subject", async () => {
+  it("names the service when a service calls as itself", async () => {
     const token = await issuer.signAccessToken({
-      sub: "billing",
-      roles: ["service"],
-      client_id: "billing",
+      sub: "service-account-1",
+      roles: ["reader"],
+      service: "billing",
     });
 
     await expect(authRepo().findPrincipal(token)).resolves.toEqual({
-      kind: "client",
+      kind: "service",
       id: "billing",
-      roles: ["service"],
+      roles: ["reader"],
+      priorActors: [],
+    });
+  });
+
+  it("returns the service acting for a user", async () => {
+    const token = await issuer.signAccessToken({
+      sub: "user-1",
+      roles: ["admin"],
+      actor: { service: "billing", roles: ["reader"] },
+      act: { sub: "service-account-1" },
+    });
+
+    await expect(authRepo().findPrincipal(token)).resolves.toEqual({
+      kind: "user",
+      id: "user-1",
+      roles: ["admin"],
+      actor: { name: "billing", roles: ["reader"] },
+      priorActors: [],
+    });
+  });
+
+  it("lists the actors before the current one, latest first", async () => {
+    const token = await issuer.signAccessToken({
+      actor: { service: "billing", roles: ["reader"] },
+      act: {
+        sub: "service-account-3",
+        act: { sub: "service-account-2", act: { sub: "service-account-1" } },
+      },
+    });
+
+    await expect(authRepo().findPrincipal(token)).resolves.toMatchObject({
+      actor: { name: "billing", roles: ["reader"] },
+      priorActors: ["service-account-2", "service-account-1"],
     });
   });
 
@@ -73,44 +104,28 @@ describe("AuthRepo.findPrincipal", () => {
       {},
       { expirationTime: Math.floor(Date.now() / 1000) - 60 },
     );
+    const withoutRoles = await issuer.signAccessToken({ roles: [] });
+    const withoutActor = await issuer.signAccessToken({
+      act: { sub: "service-account-1" },
+    });
 
-    await expect(authRepo().findPrincipal(expired)).resolves.toBeUndefined();
-    await expect(
-      authRepo().findPrincipal("not-a-token"),
-    ).resolves.toBeUndefined();
+    for (const token of [expired, withoutRoles, withoutActor, "not-a-token"]) {
+      await expect(authRepo().findPrincipal(token)).resolves.toBeUndefined();
+    }
   });
 
   it("rethrows when the keys cannot be fetched", async () => {
-    const server = createServer((_request, response) => {
-      response.statusCode = 503;
-      response.end();
-    });
-    await new Promise<void>((resolve) =>
-      server.listen(0, "127.0.0.1", resolve),
-    );
-    const { port } = server.address() as AddressInfo;
-    const repo = new JwksCedarAuthRepo({
-      jwks: new JoseJwksSource({
-        jwksUrl: `http://127.0.0.1:${String(port)}/.well-known/jwks.json`,
-        issuer: issuer.issuer,
-        audience: issuer.audience,
-      }),
-      cedar,
-    });
+    const unknownApp = { ...issuer, app: "unknown-app" };
 
-    try {
-      await expect(
-        repo.findPrincipal(await issuer.signAccessToken({})),
-      ).rejects.toBeInstanceOf(errors.JOSEError);
-    } finally {
-      await new Promise((resolve) => server.close(resolve));
-    }
+    await expect(
+      authRepo(unknownApp).findPrincipal(await issuer.signAccessToken()),
+    ).rejects.toBeInstanceOf(errors.JOSEError);
   });
 });
 
 describe("AuthRepo.can", () => {
   function user(id: string, roles: string[]): Principal {
-    return { kind: "user", id, roles };
+    return { kind: "user", id, roles, priorActors: [] };
   }
   const note = {
     type: "Note",
@@ -139,10 +154,10 @@ describe("AuthRepo.can", () => {
     ).resolves.toBe(true);
   });
 
-  it("grants a client by its roles", async () => {
+  it("grants a service by its roles", async () => {
     await expect(
       authRepo().can(
-        { kind: "client", id: "billing", roles: ["viewer"] },
+        { kind: "service", id: "billing", roles: ["viewer"], priorActors: [] },
         "notes:read",
         note,
       ),

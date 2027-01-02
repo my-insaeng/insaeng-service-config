@@ -5,12 +5,19 @@ export type {
 } from "./use-cases/assert-can-use-case.js";
 export type { VerifyAccessTokenUseCase } from "./use-cases/verify-access-token-use-case.js";
 
+export interface Actor {
+  name: string;
+  roles: readonly string[];
+}
+
 export interface Principal {
-  kind: "user" | "client";
+  kind: "user" | "service";
   id: string;
   roles: readonly string[];
-  email?: string;
   name?: string;
+  email?: string;
+  actor?: Actor;
+  priorActors: readonly string[];
 }
 
 export class Unauthenticated extends Error {
@@ -28,6 +35,14 @@ export class Forbidden<Action extends string = string> extends Error {
   constructor(action: Action) {
     super(`Forbidden: ${action}`);
     this.action = action;
+  }
+}
+
+export class CrossSiteRequest extends Error {
+  override readonly name = "CrossSiteRequest";
+
+  constructor() {
+    super("Cross-site request");
   }
 }
 

@@ -6,7 +6,12 @@ import {
 } from "../../../../src/domain/auth/auth-entity.js";
 import { VerifyAccessTokenUseCaseImpl } from "../../../../src/domain/auth/use-cases/verify-access-token-use-case.js";
 
-const principal: Principal = { kind: "user", id: "user-1", roles: ["member"] };
+const principal: Principal = {
+  kind: "user",
+  id: "user-1",
+  roles: ["member"],
+  priorActors: [],
+};
 
 function authRepo(found: Principal | undefined) {
   const findPrincipal = vi.fn<AuthRepo["findPrincipal"]>(() =>
