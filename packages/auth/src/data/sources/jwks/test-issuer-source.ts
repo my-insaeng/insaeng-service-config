@@ -79,7 +79,7 @@ export class TestIssuerSource implements TestIssuer {
     return new SignJWT({ roles, ...rest })
       .setProtectedHeader({
         alg: "EdDSA",
-        typ: options.typ ?? "at+jwt",
+        typ: options.typ ?? "JWT",
         kid: this.kid,
       })
       .setSubject(sub)

@@ -81,7 +81,7 @@ export class JoseJwksSource implements JwksSource {
 
   async verify(accessToken: string): Promise<AccessTokenClaims> {
     const { payload } = await jwtVerify(accessToken, this.keys, {
-      typ: "at+jwt",
+      typ: "JWT",
       issuer: this.issuer,
       audience: this.audience,
       algorithms: ["EdDSA"],

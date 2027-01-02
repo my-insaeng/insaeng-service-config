@@ -1,6 +1,6 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { errors } from "jose";
+import { decodeProtectedHeader, errors } from "jose";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { JoseJwksSource } from "../../../../src/data/sources/jwks/jwks-source.js";
 import {
@@ -47,8 +47,31 @@ describe("JwksSource.verify", () => {
     await expect(verify(token)).resolves.toEqual({ sub: "user-2", roles: [] });
   });
 
-  it("rejects a token that is not an access token", async () => {
-    const token = await issuer.signAccessToken({}, { typ: "JWT" });
+  it("accepts a JWT-typed token and ignores its extra claims", async () => {
+    const claims = {
+      sub: "service-1",
+      roles: ["reader"],
+      client_id: "service-1",
+      azp: "service-1",
+      scope: "openid roles",
+    };
+    const token = await issuer.signAccessToken(claims, { typ: "JWT" });
+
+    await expect(verify(token)).resolves.toEqual({
+      sub: "service-1",
+      roles: ["reader"],
+      client_id: "service-1",
+    });
+  });
+
+  it("signs JWT-typed test tokens by default", async () => {
+    const token = await issuer.signAccessToken({});
+
+    expect(decodeProtectedHeader(token).typ).toBe("JWT");
+  });
+
+  it("rejects a token of another type", async () => {
+    const token = await issuer.signAccessToken({}, { typ: "at+jwt" });
 
     await expect(verify(token)).rejects.toBeInstanceOf(
       errors.JWTClaimValidationFailed,
