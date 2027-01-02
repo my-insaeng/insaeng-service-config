@@ -97,14 +97,16 @@ describe("ClientCredentialsOauthSource", () => {
     expect([...form.keys()].sort()).toEqual([
       "client_assertion",
       "client_assertion_type",
+      "client_id",
       "grant_type",
-      "resource",
+      "scope",
     ]);
     expect(form.get("grant_type")).toBe("client_credentials");
     expect(form.get("client_assertion_type")).toBe(
       "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
     );
-    expect(form.get("resource")).toBe(resource);
+    expect(form.get("client_id")).toBe(resource);
+    expect(form.get("scope")).toBe("roles");
 
     const { payload, protectedHeader } = await jwtVerify(
       form.get("client_assertion") ?? "",

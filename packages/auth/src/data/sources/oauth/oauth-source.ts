@@ -120,7 +120,8 @@ export class ClientCredentialsOauthSource implements OauthSource {
         grant_type: "client_credentials",
         client_assertion_type: ASSERTION_TYPE,
         client_assertion: await this.signAssertion(),
-        resource: this.resource,
+        client_id: this.resource,
+        scope: "roles",
       }),
     });
     const body = await readJson(response);
