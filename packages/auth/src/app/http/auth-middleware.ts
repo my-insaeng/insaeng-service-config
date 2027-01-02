@@ -3,6 +3,7 @@ import type { Context, MiddlewareHandler } from "hono";
 import { createMiddleware } from "hono/factory";
 import { matchedRoutes } from "hono/route";
 import {
+  CrossSiteRequest,
   Unauthenticated,
   type Principal,
   type VerifyAccessTokenUseCase,
@@ -19,6 +20,7 @@ export type OpenAPIApp = Pick<OpenAPIHono, "getOpenAPI31Document">;
 
 export interface AuthMiddlewareOptions {
   app: OpenAPIApp;
+  origin: string;
   verifyAccessToken: VerifyAccessTokenUseCase;
 }
 
@@ -32,6 +34,10 @@ const methods = [
   "patch",
   "trace",
 ] as const;
+
+const safeMethods: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
+
+const ownFetchSites: ReadonlySet<string> = new Set(["same-origin", "none"]);
 
 const bearerToken = /^Bearer +(\S+)$/i;
 
@@ -76,12 +82,37 @@ function isPublic(c: Context, publicRoutes: ReadonlySet<string>): boolean {
   );
 }
 
+function assertOrigin(origin: string): void {
+  if (!URL.canParse(origin) || new URL(origin).origin !== origin) {
+    throw new Error(
+      `origin must be a bare origin such as https://notes.example.com, got ${origin}`,
+    );
+  }
+}
+
+function isCrossSite(c: Context, origin: string): boolean {
+  if (safeMethods.has(c.req.method)) {
+    return false;
+  }
+  const requestOrigin = c.req.header("Origin");
+  const fetchSite = c.req.header("Sec-Fetch-Site");
+  return (
+    (requestOrigin !== undefined && requestOrigin !== origin) ||
+    (fetchSite !== undefined && !ownFetchSites.has(fetchSite))
+  );
+}
+
 export function createAuthMiddleware({
   app,
+  origin,
   verifyAccessToken,
 }: AuthMiddlewareOptions): MiddlewareHandler<AuthEnv> {
+  assertOrigin(origin);
   const publicRoutes = readPublicRoutes(app);
   return createMiddleware<AuthEnv>(async (c, next) => {
+    if (isCrossSite(c, origin)) {
+      return authErrorHandler(new CrossSiteRequest(), c);
+    }
     if (isPublic(c, publicRoutes)) {
       await next();
       return undefined;

@@ -12,6 +12,7 @@ import {
 } from "../../../src/domain/auth/auth-entity.js";
 
 const principal: Principal = { kind: "user", id: "user-1", roles: ["member"] };
+const origin = "https://notes.example.com";
 const bearer = [{ bearer: [] }];
 const ok = {
   200: {
@@ -52,10 +53,19 @@ function createRoutes() {
     }),
     (c) => c.json({ id: c.req.valid("param").id }, 200),
   );
+  routes.openapi(
+    createRoute({
+      method: "post",
+      path: "/feedback",
+      security: [],
+      responses: ok,
+    }),
+    (c) => c.json({ id: "feedback-1" }, 200),
+  );
   return routes;
 }
 
-function createApp(routes = createRoutes()) {
+function createApp(routes = createRoutes(), serviceOrigin = origin) {
   const execute = vi.fn<VerifyAccessTokenUseCase["execute"]>((token) =>
     token === "good-token"
       ? Promise.resolve(principal)
@@ -63,7 +73,13 @@ function createApp(routes = createRoutes()) {
   );
   const verifyAccessToken: VerifyAccessTokenUseCase = { execute };
   const app = new OpenAPIHono<AuthEnv>();
-  app.use(createAuthMiddleware({ app: routes, verifyAccessToken }));
+  app.use(
+    createAuthMiddleware({
+      app: routes,
+      origin: serviceOrigin,
+      verifyAccessToken,
+    }),
+  );
   app.onError(authErrorHandler);
   app.route("/", routes);
   return { app, execute };
@@ -72,6 +88,30 @@ function createApp(routes = createRoutes()) {
 function get(app: OpenAPIHono<AuthEnv>, path: string, token?: string) {
   return app.request(path, {
     headers: token === undefined ? {} : { Authorization: `Bearer ${token}` },
+  });
+}
+
+function send(
+  app: OpenAPIHono<AuthEnv>,
+  method: string,
+  path: string,
+  headers: Record<string, string>,
+) {
+  return app.request(path, {
+    method,
+    headers: { Authorization: "Bearer good-token", ...headers },
+  });
+}
+
+async function expectCrossSite(response: Response, instance: string) {
+  expect(response.status).toBe(403);
+  expect(response.headers.get("Content-Type")).toBe("application/problem+json");
+  expect(await response.json()).toEqual({
+    type: "about:blank",
+    title: "Forbidden",
+    status: 403,
+    detail: "Requests that change data must come from this service's origin",
+    instance,
   });
 }
 
@@ -144,6 +184,87 @@ describe("createAuthMiddleware", () => {
 
     expect(() => createApp(routes)).toThrow(
       "Every route must declare security; missing on POST /notes",
+    );
+  });
+
+  it.each([
+    ["a sibling app's origin", { Origin: "https://other.example.com" }],
+    ["a null origin", { Origin: "null" }],
+    ["a same-site fetch", { "Sec-Fetch-Site": "same-site" }],
+    ["a cross-site fetch", { "Sec-Fetch-Site": "cross-site" }],
+    [
+      "a matching origin with a same-site fetch",
+      { Origin: origin, "Sec-Fetch-Site": "same-site" },
+    ],
+    [
+      "a sibling app's origin with a same-origin fetch",
+      { Origin: "https://other.example.com", "Sec-Fetch-Site": "same-origin" },
+    ],
+  ])("refuses a change from %s before verifying", async (_, headers) => {
+    const { app, execute } = createApp();
+
+    await expectCrossSite(
+      await send(app, "DELETE", "/notes/note-1", headers),
+      "/notes/note-1",
+    );
+    expect(execute).not.toHaveBeenCalled();
+  });
+
+  it("refuses a cross-site change on a public route", async () => {
+    const { app } = createApp();
+
+    await expectCrossSite(
+      await send(app, "POST", "/feedback", {
+        Origin: "https://other.example.com",
+      }),
+      "/feedback",
+    );
+  });
+
+  it.each([
+    ["a matching origin", { Origin: origin }],
+    [
+      "a matching origin with a same-origin fetch",
+      { Origin: origin, "Sec-Fetch-Site": "same-origin" },
+    ],
+    ["a user-initiated fetch", { "Sec-Fetch-Site": "none" }],
+    ["neither header", {}],
+  ])("allows a change from %s", async (_, headers) => {
+    const { app } = createApp();
+    const response = await send(app, "DELETE", "/notes/note-1", headers);
+
+    expect(response.status).toBe(200);
+  });
+
+  it.each(["GET", "HEAD"])("allows a cross-site %s", async (method) => {
+    const { app } = createApp();
+    const response = await send(app, method, "/me", {
+      Origin: "https://other.example.com",
+      "Sec-Fetch-Site": "cross-site",
+    });
+
+    expect(response.status).toBe(200);
+  });
+
+  it("does not refuse a cross-site OPTIONS", async () => {
+    const { app } = createApp();
+    const response = await send(app, "OPTIONS", "/notes/note-1", {
+      Origin: "https://other.example.com",
+      "Sec-Fetch-Site": "cross-site",
+    });
+
+    expect(response.status).not.toBe(403);
+  });
+
+  it.each([
+    "https://notes.example.com/",
+    "https://notes.example.com/app",
+    "notes.example.com",
+    "localhost:3000",
+    "null",
+  ])("throws at creation when the origin is %s", (serviceOrigin) => {
+    expect(() => createApp(createRoutes(), serviceOrigin)).toThrow(
+      `origin must be a bare origin such as https://notes.example.com, got ${serviceOrigin}`,
     );
   });
 });

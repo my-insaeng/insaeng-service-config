@@ -31,6 +31,14 @@ export class Forbidden<Action extends string = string> extends Error {
   }
 }
 
+export class CrossSiteRequest extends Error {
+  override readonly name = "CrossSiteRequest";
+
+  constructor() {
+    super("Cross-site request");
+  }
+}
+
 export class TokenRequestError extends Error {
   override readonly name = "TokenRequestError";
   readonly status: number;

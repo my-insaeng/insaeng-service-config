@@ -1,7 +1,11 @@
 import { STATUS_CODES } from "node:http";
 import type { Context, ErrorHandler } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
-import { Forbidden, Unauthenticated } from "../../domain/auth/auth-entity.js";
+import {
+  CrossSiteRequest,
+  Forbidden,
+  Unauthenticated,
+} from "../../domain/auth/auth-entity.js";
 
 interface ProblemInput {
   status: ContentfulStatusCode;
@@ -27,6 +31,12 @@ export const authErrorHandler: ErrorHandler = (error, c) => {
   if (error instanceof Forbidden) {
     const action = String(error.action);
     return problem(c, { status: 403, detail: `The caller may not ${action}` });
+  }
+  if (error instanceof CrossSiteRequest) {
+    return problem(c, {
+      status: 403,
+      detail: "Requests that change data must come from this service's origin",
+    });
   }
   if (error instanceof Unauthenticated) {
     return problem(c, {
