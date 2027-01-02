@@ -11,7 +11,12 @@ import {
   type VerifyAccessTokenUseCase,
 } from "../../../src/domain/auth/auth-entity.js";
 
-const principal: Principal = { kind: "user", id: "user-1", roles: ["member"] };
+const principal: Principal = {
+  kind: "user",
+  id: "user-1",
+  roles: ["member"],
+  priorActors: [],
+};
 const bearer = [{ bearer: [] }];
 const ok = {
   200: {

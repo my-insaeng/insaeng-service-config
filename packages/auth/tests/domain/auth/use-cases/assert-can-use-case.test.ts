@@ -11,7 +11,12 @@ interface Note {
   ownerId: string;
 }
 
-const principal: Principal = { kind: "user", id: "user-1", roles: ["member"] };
+const principal: Principal = {
+  kind: "user",
+  id: "user-1",
+  roles: ["member"],
+  priorActors: [],
+};
 const note: Note = { ownerId: "user-1" };
 
 function authRepo(allowed: boolean) {

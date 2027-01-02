@@ -38,17 +38,32 @@ function isRejectedToken(error: unknown): boolean {
   return rejectedTokenErrors.some((rejected) => error instanceof rejected);
 }
 
+function toPriorActors(claims: AccessTokenClaims): string[] {
+  const priorActors: string[] = [];
+  let act = claims.act?.act;
+  while (act !== undefined) {
+    priorActors.push(act.sub);
+    act = act.act;
+  }
+  return priorActors;
+}
+
 function toPrincipal(claims: AccessTokenClaims): Principal {
   const principal: Principal = {
-    kind: claims.client_id === claims.sub ? "client" : "user",
-    id: claims.sub,
+    kind: claims.service === undefined ? "user" : "service",
+    id: claims.service ?? claims.sub,
     roles: claims.roles,
+    priorActors: toPriorActors(claims),
   };
+  if (claims.name !== undefined) {
+    principal.name = claims.name;
+  }
   if (claims.email !== undefined) {
     principal.email = claims.email;
   }
-  if (claims.name !== undefined) {
-    principal.name = claims.name;
+  if (claims.actor !== undefined) {
+    const { service, roles } = claims.actor;
+    principal.actor = { name: service, roles };
   }
   return principal;
 }
@@ -87,7 +102,7 @@ export class JwksCedarAuthRepo implements AuthRepo<string, AuthResource> {
     { type, id = randomUUID(), ...attributes }: AuthResource,
   ): Promise<boolean> {
     const principalUid = {
-      type: principal.kind === "client" ? "Client" : "User",
+      type: principal.kind === "service" ? "Client" : "User",
       id: principal.id,
     };
     const roles = principal.roles.map((role) => ({ type: "Role", id: role }));

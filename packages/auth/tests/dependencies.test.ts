@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   TestIssuerSource,
   type TestIssuer,
@@ -17,11 +17,14 @@ beforeAll(async () => {
   issuer = await TestIssuerSource.create();
 });
 
+afterAll(async () => {
+  await issuer.close();
+});
+
 function authData(authzDir = join(import.meta.dirname, "fixtures/authz")) {
   return createAuthData({
-    keys: issuer.keys,
-    issuer: issuer.issuer,
-    audience: issuer.audience,
+    authUrl: issuer.authUrl,
+    app: issuer.app,
     authzDir,
   });
 }
@@ -39,7 +42,6 @@ describe("createAuthData", () => {
       await issuer.signAccessToken({
         sub: "user-1",
         roles: ["viewer"],
-        client_id: "web",
       }),
     );
 
@@ -47,10 +49,11 @@ describe("createAuthData", () => {
       kind: "user",
       id: "user-1",
       roles: ["viewer"],
+      priorActors: [],
     });
     await expect(
       authRepo.can(
-        { kind: "user", id: "user-1", roles: ["viewer"] },
+        { kind: "user", id: "user-1", roles: ["viewer"], priorActors: [] },
         "notes:read",
         note,
       ),
@@ -69,7 +72,6 @@ describe("createAuthDomain", () => {
       await issuer.signAccessToken({
         sub: "user-1",
         roles: ["viewer"],
-        client_id: "web",
       }),
     );
 
@@ -88,7 +90,12 @@ describe("createAuthDomain", () => {
         can: () => Promise.resolve(false),
       },
     });
-    const principal: Principal = { kind: "user", id: "user-1", roles: [] };
+    const principal: Principal = {
+      kind: "user",
+      id: "user-1",
+      roles: [],
+      priorActors: [],
+    };
 
     await expect(verifyAccessToken.execute("token")).rejects.toBeInstanceOf(
       Unauthenticated,
